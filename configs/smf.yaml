@@ -1,0 +1,52 @@
+# Mason Core — SMF (Session Management Function)
+# Manages PDU sessions and communicates with UPF via PFCP (N4).
+# Raspberry Pi optimized: IPv4 only, direct NRF, no SCP, no metrics,
+# no Diameter (LTE Gx removed), single DNN.
+
+logger:
+  file:
+    path: /var/log/mason-core/smf.log
+  level: warn
+
+global:
+  max:
+    ue: 32
+    peer: 8
+
+smf:
+  sbi:
+    server:
+      - address: 127.0.0.4
+        port: 7777
+    client:
+      nrf:
+        - uri: http://127.0.0.10:7777
+  pfcp:
+    server:
+      - address: 127.0.0.4
+    client:
+      upf:
+        - address: 127.0.0.7
+  gtpc:
+    server:
+      - address: 127.0.0.4
+  gtpu:
+    server:
+      - address: 127.0.0.4
+  metrics:
+    server:
+      - address: 127.0.0.4
+        port: 9090
+  session:
+    - subnet: 10.45.0.0/26     # 62 usable addresses — enough for 32 UEs
+      gateway: 10.45.0.1
+      dnn: internet
+  dns:
+    - 8.8.8.8
+    - 8.8.4.4
+  mtu: 1400
+  info:
+    - s_nssai:
+        - sst: 1
+          dnn:
+            - internet

@@ -1,0 +1,23 @@
+# Mason Core — NRF (Network Repository Function)
+# Service registry for all NF discovery within the 5G SA core.
+# Raspberry Pi optimized: reduced max UE/peer, no TLS, no metrics.
+
+logger:
+  file:
+    path: /var/log/mason-core/nrf.log
+  level: warn   # fatal|error|warn|info|debug|trace
+
+global:
+  max:
+    ue: 32     # Pi 3 / low-RAM target
+    peer: 8
+
+nrf:
+  serving:
+    - plmn_id:
+        mcc: 999
+        mnc: 70
+  sbi:
+    server:
+      - address: 127.0.0.10
+        port: 7777

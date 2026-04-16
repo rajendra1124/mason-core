@@ -1,0 +1,11 @@
+[Unit]
+Description=Mason Core 5G SA Network Functions
+Documentation=https://github.com/your-org/mason-core
+After=network.target
+Wants=mason-mongod.service \
+      mason-nrf.service mason-udr.service mason-udm.service \
+      mason-ausf.service mason-upf.service mason-smf.service mason-amf.service \
+      mason-webui.service mason-prometheus.service mason-grafana.service
+
+[Install]
+WantedBy=multi-user.target

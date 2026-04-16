@@ -1,0 +1,25 @@
+[Unit]
+Description=Mason Core UPF (User Plane Function)
+After=network.target mason-nrf.service
+PartOf=mason-core.target
+
+[Service]
+Type=simple
+ExecStartPre=/sbin/ip tuntap add name ogstun mode tun
+ExecStartPre=/sbin/ip addr add 10.45.0.1/16 dev ogstun
+ExecStartPre=/sbin/ip link set ogstun up
+ExecStartPre=/sbin/iptables -t nat -A POSTROUTING -s 10.45.0.0/16 ! -o ogstun -j MASQUERADE
+ExecStart=/usr/bin/open5gs-upfd -c /etc/mason-core/upf.yaml
+ExecStopPost=/sbin/iptables -t nat -D POSTROUTING -s 10.45.0.0/16 ! -o ogstun -j MASQUERADE
+ExecStopPost=/sbin/ip tuntap del name ogstun mode tun
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=65536
+MemoryMax=128M
+CPUWeight=200
+# UPF needs NET_ADMIN for TUN device and packet manipulation
+AmbientCapabilities=CAP_NET_ADMIN
+CapabilityBoundingSet=CAP_NET_ADMIN
+
+[Install]
+WantedBy=mason-core.target

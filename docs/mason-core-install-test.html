@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Mason Core — Installation &amp; Testing Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --blue:    #1d4ed8;
+    --blue-lt: #dbeafe;
+    --green:   #15803d;
+    --green-lt:#dcfce7;
+    --amber:   #b45309;
+    --amber-lt:#fef3c7;
+    --red:     #b91c1c;
+    --red-lt:  #fee2e2;
+    --gray-50: #f9fafb;
+    --gray-100:#f3f4f6;
+    --gray-200:#e5e7eb;
+    --gray-400:#9ca3af;
+    --gray-600:#4b5563;
+    --gray-800:#1f2937;
+    --gray-900:#111827;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    font-size: 10pt;
+    line-height: 1.6;
+    color: var(--gray-900);
+    background: #fff;
+  }
+
+  /* ── Cover page ─────────────────────────────────────────────────── */
+  .cover {
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 270mm;
+    padding: 30mm 25mm;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 55%, #1d4ed8 100%);
+    color: #fff;
+  }
+  .cover-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 8pt;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    width: fit-content;
+  }
+  .cover h1 {
+    font-size: 32pt;
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+  }
+  .cover h1 span { color: #60a5fa; }
+  .cover .subtitle {
+    font-size: 13pt;
+    font-weight: 400;
+    color: rgba(255,255,255,0.75);
+    margin-bottom: 40px;
+  }
+  .cover-divider {
+    width: 60px;
+    height: 3px;
+    background: #60a5fa;
+    border-radius: 2px;
+    margin-bottom: 40px;
+  }
+  .cover-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 50px;
+  }
+  .cover-meta-item { }
+  .cover-meta-item .label {
+    font-size: 7pt;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 3px;
+  }
+  .cover-meta-item .value {
+    font-size: 10pt;
+    font-weight: 600;
+    color: rgba(255,255,255,0.9);
+  }
+  .cover-toc {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px;
+    padding: 18px 22px;
+  }
+  .cover-toc-title {
+    font-size: 7.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 12px;
+  }
+  .cover-toc-items {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 30px;
+  }
+  .cover-toc-item {
+    font-size: 9pt;
+    color: rgba(255,255,255,0.8);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cover-toc-item::before {
+    content: '';
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    background: #60a5fa;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .cover-footer {
+    margin-top: auto;
+    padding-top: 40px;
+    font-size: 8pt;
+    color: rgba(255,255,255,0.4);
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+
+  /* ── Page layout ────────────────────────────────────────────────── */
+  @page {
+    size: A4;
+    margin: 18mm 18mm 22mm 18mm;
+    @bottom-center {
+      content: "Mason Core — Installation & Testing Guide  ·  Page " counter(page);
+      font-family: 'Inter', Arial, sans-serif;
+      font-size: 8pt;
+      color: #9ca3af;
+    }
+  }
+  @page :first { @bottom-center { content: ''; } }
+
+  /* ── Main content ───────────────────────────────────────────────── */
+  .content { padding: 0; }
+
+  /* Part breaks */
+  .part-break { page-break-before: always; }
+
+  /* Part header */
+  .part-header {
+    background: linear-gradient(90deg, #0f172a 0%, #1e3a5f 100%);
+    color: #fff;
+    padding: 16px 22px;
+    border-radius: 6px;
+    margin-bottom: 22px;
+  }
+  .part-header .part-label {
+    font-size: 7pt;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #60a5fa;
+    margin-bottom: 4px;
+  }
+  .part-header h2 {
+    font-size: 16pt;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .part-header p {
+    margin-top: 5px;
+    font-size: 9pt;
+    color: rgba(255,255,255,0.7);
+  }
+
+  /* Section headings */
+  h3 {
+    font-size: 11.5pt;
+    font-weight: 700;
+    color: var(--gray-900);
+    margin: 22px 0 10px;
+    padding-bottom: 5px;
+    border-bottom: 2px solid var(--blue);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  h3 .step-num {
+    background: var(--blue);
+    color: #fff;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    font-size: 8pt;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  h4 {
+    font-size: 10pt;
+    font-weight: 600;
+    color: var(--gray-800);
+    margin: 14px 0 6px;
+  }
+
+  p { margin-bottom: 8px; }
+
+  /* Code blocks */
+  pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 6px;
+    padding: 14px 16px;
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 8.5pt;
+    line-height: 1.55;
+    margin: 8px 0 12px;
+    overflow-wrap: break-word;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  pre .comment { color: #64748b; font-style: italic; }
+  pre .cmd     { color: #86efac; }
+  pre .flag    { color: #fde68a; }
+  pre .string  { color: #f9a8d4; }
+  pre .var     { color: #67e8f9; }
+  code {
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 8.5pt;
+    background: var(--gray-100);
+    color: var(--blue);
+    border-radius: 3px;
+    padding: 1px 5px;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 14px;
+    font-size: 9pt;
+  }
+  thead tr {
+    background: var(--gray-800);
+    color: #fff;
+  }
+  thead th {
+    padding: 8px 10px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 8.5pt;
+  }
+  tbody tr:nth-child(even) { background: var(--gray-50); }
+  tbody tr:hover { background: var(--blue-lt); }
+  tbody td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--gray-200);
+    vertical-align: top;
+  }
+  tbody td code { font-size: 8pt; }
+
+  /* Callout boxes */
+  .callout {
+    border-radius: 6px;
+    padding: 11px 14px;
+    margin: 10px 0 14px;
+    display: flex;
+    gap: 10px;
+    font-size: 9pt;
+    line-height: 1.5;
+  }
+  .callout-icon { font-size: 13pt; flex-shrink: 0; margin-top: 1px; }
+  .callout-body { flex: 1; }
+  .callout-body strong { display: block; margin-bottom: 3px; font-size: 9.5pt; }
+  .callout.info    { background: var(--blue-lt);  border-left: 4px solid var(--blue);  }
+  .callout.success { background: var(--green-lt); border-left: 4px solid var(--green); }
+  .callout.warning { background: var(--amber-lt); border-left: 4px solid var(--amber); }
+  .callout.danger  { background: var(--red-lt);   border-left: 4px solid var(--red);   }
+
+  /* Checklist */
+  .checklist { list-style: none; margin: 8px 0 14px; }
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 5px 0;
+    font-size: 9.5pt;
+    border-bottom: 1px solid var(--gray-100);
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .check-box {
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid var(--gray-400);
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    background: #fff;
+  }
+  .check-box.done {
+    background: var(--green);
+    border-color: var(--green);
+    position: relative;
+  }
+  .check-box.done::after {
+    content: '✓';
+    color: #fff;
+    font-size: 10px;
+    position: absolute;
+    top: -1px;
+    left: 2px;
+    font-weight: 700;
+  }
+
+  /* Verification badges */
+  .badge {
+    display: inline-block;
+    border-radius: 12px;
+    padding: 2px 9px;
+    font-size: 7.5pt;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .badge.pass   { background: var(--green-lt); color: var(--green); }
+  .badge.warn   { background: var(--amber-lt); color: var(--amber); }
+  .badge.fail   { background: var(--red-lt);   color: var(--red);   }
+  .badge.info   { background: var(--blue-lt);  color: var(--blue);  }
+
+  /* Numbered list */
+  ol.steps { padding-left: 20px; margin: 8px 0 12px; }
+  ol.steps li { margin-bottom: 6px; font-size: 9.5pt; }
+
+  ul.bullets { padding-left: 20px; margin: 6px 0 12px; }
+  ul.bullets li { margin-bottom: 4px; font-size: 9.5pt; }
+
+  /* Two-column grid */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 10px 0; }
+
+  /* Arch diagram box */
+  .arch-box {
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8pt;
+    line-height: 1.8;
+    color: var(--gray-800);
+    margin: 10px 0 14px;
+  }
+  .arch-box .hl { color: var(--blue); font-weight: 600; }
+
+  /* Section page-break hints */
+  .no-break { page-break-inside: avoid; }
+
+  /* Expected output block */
+  .expected {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8.5pt;
+    line-height: 1.55;
+    color: #14532d;
+    margin: 8px 0 12px;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .expected .pass { color: #15803d; font-weight: 700; }
+  .expected .warn { color: #b45309; }
+
+  /* Port table accent */
+  .port-table thead tr { background: #1e3a5f; }
+
+  hr { border: none; border-top: 1px solid var(--gray-200); margin: 18px 0; }
+
+  .footnote {
+    font-size: 8pt;
+    color: var(--gray-600);
+    font-style: italic;
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+     COVER PAGE
+═══════════════════════════════════════════════════ -->
+<div class="cover">
+  <div class="cover-badge">Technical Reference · v1.0</div>
+  <h1><span>Mason</span> Core</h1>
+  <div class="subtitle">Installation &amp; Testing Guide<br>for Raspberry Pi 5G SA Deployment</div>
+  <div class="cover-divider"></div>
+
+  <div class="cover-meta">
+    <div class="cover-meta-item">
+      <div class="label">Document Type</div>
+      <div class="value">Installation &amp; Test Guide</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="label">Target Platform</div>
+      <div class="value">Raspberry Pi 4 / Pi 5</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="label">Core Version</div>
+      <div class="value">Open5GS · Mason Build</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="label">Date</div>
+      <div class="value">April 2026</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="label">Architecture</div>
+      <div class="value">5G SA (Standalone)</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="label">Max UEs</div>
+      <div class="value">32</div>
+    </div>
+  </div>
+
+  <div class="cover-toc">
+    <div class="cover-toc-title">Document Contents</div>
+    <div class="cover-toc-items">
+      <div class="cover-toc-item">Quick Start — One-Command Bootstrap</div>
+      <div class="cover-toc-item">Part 1 — Prerequisites &amp; Architecture</div>
+      <div class="cover-toc-item">Part 2 — Dependency Installation</div>
+      <div class="cover-toc-item">Part 3 — Build &amp; Binary Verification</div>
+      <div class="cover-toc-item">Part 4 — System Configuration</div>
+      <div class="cover-toc-item">Part 5 — Service Verification</div>
+      <div class="cover-toc-item">Part 6 — User Registration &amp; Testing</div>
+      <div class="cover-toc-item">Part 7 — Monitoring Verification</div>
+      <div class="cover-toc-item">Part 8 — Troubleshooting Reference</div>
+    </div>
+  </div>
+
+  <div class="cover-footer">
+    George Mason University · Private 5G Research Lab &nbsp;·&nbsp;
+    Confidential — For lab use only &nbsp;·&nbsp;
+    Built on Open5GS (AGPL-3.0)
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     QUICK START — ONE-COMMAND BOOTSTRAP
+═══════════════════════════════════════════════════ -->
+<div class="content">
+
+<div class="part-header" style="background: linear-gradient(90deg, #14532d 0%, #15803d 100%);">
+  <div class="part-label" style="color:#86efac;">Quick Start</div>
+  <h2>One-Command Bootstrap</h2>
+  <p>Install and start Mason Core with a single command. No expert knowledge required.</p>
+</div>
+
+<p>
+  The <code>bootstrap.sh</code> script automates every installation step end-to-end:
+  hardware detection, dependency installation, build, configuration, and service startup.
+  It runs in about <strong>25–35 minutes</strong> on a Raspberry Pi 4 (mostly compile time).
+</p>
+
+<div class="callout success">
+  <div class="callout-icon">✔</div>
+  <div class="callout-body">
+    <strong>That's it — one command for a full 5G core</strong>
+    Run the single command below from your repo directory on the Pi and Mason Core will be
+    fully operational when it finishes. Re-running the script is safe — completed phases
+    are automatically skipped.
+  </div>
+</div>
+
+<h4>Step 1 — Clone the repository onto the Pi</h4>
+<pre><span class="cmd">git clone https://github.com/YOUR-ORG/gmu-private-5g.git
+cd gmu-private-5g</span></pre>
+
+<h4>Step 2 — Run the bootstrap (uses default PLMN 999/70, TAC 1)</h4>
+<pre><span class="cmd">sudo ./mason-core/scripts/bootstrap.sh</span></pre>
+
+<p>That's all. When complete, the terminal prints your access URLs:</p>
+<div class="expected"><span class="pass">╔══════════════════════════════════════════════════════╗
+║          Mason Core is UP and running!               ║
+╚══════════════════════════════════════════════════════╝
+
+  Access Points
+  ─────────────────────────────────────────────────────
+  Web NF (subscriber portal)   http://192.168.1.100:3000
+  Grafana dashboard            http://192.168.1.100:3001
+  Prometheus                   http://192.168.1.100:9090
+
+  Web NF Login
+  Username:  admin
+  Password:  mason5g
+
+  gNB Configuration
+  AMF address:  192.168.1.100:38412 (SCTP)
+  PLMN:         MCC=999  MNC=70  TAC=1
+  Slice:        SST=1 (eMBB)    DNN=internet</span></div>
+
+<h4>Optional — Custom PLMN (for production SIMs)</h4>
+<pre><span class="comment"># Override MCC, MNC, TAC and Web NF credentials via environment variables</span>
+<span class="cmd">sudo MCC=001 MNC=01 TAC=7 \
+     ADMIN_PASS=your-secure-password \
+     ./mason-core/scripts/bootstrap.sh</span></pre>
+
+<h4>What the bootstrap does (14 phases)</h4>
+<table>
+  <thead><tr><th>Phase</th><th>Action</th><th>Re-run behaviour</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td>Detect Pi model &amp; choose MongoDB version (4.4 for Pi 4, 7.0 for Pi 5)</td><td>Always runs</td></tr>
+    <tr><td>1</td><td>Create swap file if RAM &lt; 3 GB (prevents OOM during build)</td><td>Skipped if done</td></tr>
+    <tr><td>2</td><td>System update + 14 C library build dependencies</td><td>Skipped if done</td></tr>
+    <tr><td>3</td><td>Install MongoDB (correct version), disable system mongod.service</td><td>Skipped if done</td></tr>
+    <tr><td>4</td><td>Install Node.js 20 LTS</td><td>Skipped if done</td></tr>
+    <tr><td>5</td><td>Install Prometheus 2.51 + Node Exporter 1.8 (arm64 binaries)</td><td>Skipped if done</td></tr>
+    <tr><td>6</td><td>Install Grafana OSS via APT</td><td>Skipped if done</td></tr>
+    <tr><td>7</td><td>Load + persist kernel modules: tun, sctp</td><td>Skipped if done</td></tr>
+    <tr><td>8</td><td>Compile 7 NF binaries with <code>-Dmason_core=true</code> (~25 min)</td><td>Skipped if done</td></tr>
+    <tr><td>9</td><td>Install binaries, YAML configs, HomeNet keys, systemd units</td><td>Skipped if done</td></tr>
+    <tr><td>10</td><td>Write MCC/MNC/TAC into amf.yaml and nrf.yaml</td><td>Skipped if done</td></tr>
+    <tr><td>11</td><td>Install Prometheus + Grafana provisioning configs and alert rules</td><td>Skipped if done</td></tr>
+    <tr><td>12</td><td>Deploy Web NF to /opt/mason-core/webui, run npm ci, write webui.env</td><td>Skipped if done</td></tr>
+    <tr><td>13</td><td>Enable IPv4 forwarding, add NAT masquerade rule, save iptables</td><td>Skipped if done</td></tr>
+    <tr><td>14</td><td>Start mason-core.target, wait 15 s, print health check + URLs</td><td>Always runs</td></tr>
+  </tbody>
+</table>
+
+<div class="callout info">
+  <div class="callout-icon">ℹ</div>
+  <div class="callout-body">
+    <strong>Interrupted? Just re-run.</strong>
+    Phase completion is tracked in <code>/var/lib/mason-core/bootstrap/</code>.
+    If the build is interrupted (e.g. power loss), re-running <code>bootstrap.sh</code>
+    resumes from the failed phase — it does not restart the entire 25-minute build.
+  </div>
+</div>
+
+<p>The remainder of this document explains each phase in detail for users who
+need to customise the installation, verify individual components, or diagnose failures.</p>
+
+<hr/>
+
+<!-- ═══════════════════════════════════════════════════
+     PART 1 — PREREQUISITES & ARCHITECTURE
+═══════════════════════════════════════════════════ -->
+
+<div class="part-header">
+  <div class="part-label">Part 1</div>
+  <h2>Prerequisites &amp; Architecture Overview</h2>
+  <p>Hardware requirements, OS selection, network functions, and IP address plan.</p>
+</div>
+
+<h3><span class="step-num">1</span> Hardware &amp; OS Requirements</h3>
+
+<table>
+  <thead><tr><th>Item</th><th>Minimum</th><th>Recommended</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Board</td><td>Raspberry Pi 4 (2 GB RAM)</td><td>Raspberry Pi 4 (4 GB) or Pi 5</td><td>64-bit ARM required</td></tr>
+    <tr><td>OS</td><td>Raspberry Pi OS Bookworm 64-bit</td><td>Same</td><td>Debian 12 base</td></tr>
+    <tr><td>Storage</td><td>16 GB microSD Class 10</td><td>32 GB SD or USB SSD</td><td>SSD preferred for MongoDB I/O</td></tr>
+    <tr><td>Network</td><td>Ethernet (LAN)</td><td>Ethernet + optional Wi-Fi backhaul</td><td>SCTP/GTP require stable link</td></tr>
+    <tr><td>Power</td><td>5 V / 3 A USB-C</td><td>5 V / 5 A (Pi 5 official PSU)</td><td>Under-voltage causes NF crashes</td></tr>
+  </tbody>
+</table>
+
+<div class="callout warning">
+  <div class="callout-icon">⚠</div>
+  <div class="callout-body">
+    <strong>MongoDB CPU Architecture Constraint</strong>
+    MongoDB 5.0 and later require the ARMv8.2-A instruction set (NEON + AVX equivalents).
+    The Raspberry Pi 4 has an ARMv8.0-A Cortex-A72 CPU — use <strong>MongoDB 4.4</strong> maximum.
+    The Raspberry Pi 5 (Cortex-A76, ARMv8.2-A) supports MongoDB 7.x.
+  </div>
+</div>
+
+<h3><span class="step-num">2</span> Network Function Architecture</h3>
+
+<p>Mason Core deploys exactly 7 Network Functions — the minimum set for a 5G Standalone core.
+Ten optional NFs (MME, HSS, SGW-C, SGW-U, PCRF, SCP, SEPP, PCF, NSSF, BSF) are excluded
+at compile time via the <code>-Dmason_core=true</code> Meson option.</p>
+
+<div class="arch-box">
+<span class="hl">┌─────────────────── Mason Core NF Stack ───────────────────────┐</span>
+│                                                                 │
+│   gNB ──NGAP/SCTP──▶  <span class="hl">AMF</span>  (127.0.0.5:7777 SBI | 0.0.0.0:38412 NGAP) │
+│                         │                                       │
+│                 Nudm / Nausf / Nsmf                             │
+│                    ┌────┴───────────────┐                       │
+│                   <span class="hl">UDM</span> (127.0.0.12)   <span class="hl">SMF</span> (127.0.0.4)             │
+│                    │                    │  PFCP/N4               │
+│                   <span class="hl">AUSF</span>(127.0.0.11)  <span class="hl">UPF</span> (127.0.0.7)             │
+│                    │                    │  GTP-U/N3               │
+│                   <span class="hl">UDR</span> (127.0.0.20)  ogstun 10.45.0.1/26        │
+│                    │                    │                         │
+│                 MongoDB              UE subnet                   │
+│                 (127.0.0.1:27017)    (10.45.0.2-62)             │
+│                    ▲                                             │
+│                 mason-mongod.service (wiredTiger 100 MB)        │
+│                                                                  │
+│   All NFs register with  <span class="hl">NRF</span>  (127.0.0.10:7777)                   │
+<span class="hl">└──────────────────────────────────────────────────────────────────┘</span>
+</div>
+
+<h3><span class="step-num">3</span> Loopback Address Plan</h3>
+<table class="port-table">
+  <thead><tr><th>NF</th><th>Loopback Address</th><th>SBI Port</th><th>Additional Port</th><th>Protocol</th></tr></thead>
+  <tbody>
+    <tr><td>NRF</td><td>127.0.0.10</td><td>7777</td><td>—</td><td>HTTP/2</td></tr>
+    <tr><td>AMF</td><td>127.0.0.5</td><td>7777</td><td>38412 (NGAP, 0.0.0.0)</td><td>HTTP/2 + SCTP</td></tr>
+    <tr><td>SMF</td><td>127.0.0.4</td><td>7777</td><td>8805 (PFCP)</td><td>HTTP/2 + UDP</td></tr>
+    <tr><td>UPF</td><td>127.0.0.7</td><td>—</td><td>2152 (GTP-U, 0.0.0.0) · 8805 PFCP</td><td>UDP</td></tr>
+    <tr><td>AUSF</td><td>127.0.0.11</td><td>7777</td><td>—</td><td>HTTP/2</td></tr>
+    <tr><td>UDM</td><td>127.0.0.12</td><td>7777</td><td>—</td><td>HTTP/2</td></tr>
+    <tr><td>UDR</td><td>127.0.0.20</td><td>7777</td><td>—</td><td>HTTP/2</td></tr>
+    <tr><td>MongoDB</td><td>127.0.0.1</td><td>—</td><td>27017</td><td>TCP</td></tr>
+    <tr><td>Web NF</td><td>0.0.0.0</td><td>—</td><td>3000 (HTTP)</td><td>TCP</td></tr>
+    <tr><td>Prometheus</td><td>0.0.0.0</td><td>—</td><td>9090 (HTTP)</td><td>TCP</td></tr>
+    <tr><td>Grafana</td><td>0.0.0.0</td><td>—</td><td>3001 (HTTP)</td><td>TCP</td></tr>
+  </tbody>
+</table>
+
+<!-- ═══════════════════════════════════════════════════
+     PART 2 — DEPENDENCY INSTALLATION
+═══════════════════════════════════════════════════ -->
+<div class="part-break"></div>
+<div class="part-header">
+  <div class="part-label">Part 2</div>
+  <h2>Dependency Installation</h2>
+  <p>All libraries, runtimes, and services required before building Mason Core.</p>
+</div>
+
+<h3><span class="step-num">4</span> System Update &amp; Base Tools</h3>
+
+<pre><span class="comment"># Bring the Pi fully up to date first</span>
+<span class="cmd">sudo apt-get update &amp;&amp; sudo apt-get upgrade -y</span>
+
+<span class="comment"># Development tools and build system</span>
+<span class="cmd">sudo apt-get install -y \
+    git curl wget gnupg2 ca-certificates \
+    build-essential cmake meson ninja-build pkg-config \
+    flex bison</span></pre>
+
+<h4>Verification</h4>
+<pre><span class="cmd">meson --version</span>   <span class="comment"># expect 0.63+</span>
+<span class="cmd">ninja --version</span>   <span class="comment"># expect 1.10+</span>
+<span class="cmd">gcc --version</span>     <span class="comment"># expect GCC 12+</span></pre>
+
+<div class="expected"><span class="pass">1.0.0
+1.11.1
+gcc (Raspbian 12.2.0-14+rpi1) 12.2.0</span></div>
+
+<h3><span class="step-num">5</span> Open5GS C Library Dependencies</h3>
+
+<p>These libraries are linked directly into the NF binaries at compile time.</p>
+
+<pre><span class="cmd">sudo apt-get install -y \
+    python3-setuptools python3-wheel \
+    libgnutls28-dev libgcrypt-dev libssl-dev libidn11-dev \
+    libmongoc-dev libbson-dev libsctp-dev libyaml-dev \
+    libmicrohttpd-dev libcurl4-gnutls-dev libnghttp2-dev \
+    libtins-dev libtalloc-dev iptables-persistent</span></pre>
+
+<table>
+  <thead><tr><th>Library</th><th>Package</th><th>Used By</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td>libgnutls</td><td>libgnutls28-dev</td><td>All NFs</td><td>TLS for SBI (HTTP/2)</td></tr>
+    <tr><td>libgcrypt</td><td>libgcrypt-dev</td><td>AUSF, UDM</td><td>5G AKA crypto (AES-128)</td></tr>
+    <tr><td>libssl/OpenSSL</td><td>libssl-dev</td><td>UDM</td><td>SUCI concealment keys (X25519, EC)</td></tr>
+    <tr><td>libidn2</td><td>libidn11-dev</td><td>All NFs</td><td>FQDN / hostname handling</td></tr>
+    <tr><td>libmongoc</td><td>libmongoc-dev</td><td>UDR</td><td>MongoDB C driver (subscriber DB)</td></tr>
+    <tr><td>libbson</td><td>libbson-dev</td><td>UDR</td><td>BSON serialisation</td></tr>
+    <tr><td>libsctp</td><td>libsctp-dev</td><td>AMF</td><td>NGAP/N2 over SCTP (3GPP 38.412)</td></tr>
+    <tr><td>libyaml</td><td>libyaml-dev</td><td>All NFs</td><td>YAML config file parsing</td></tr>
+    <tr><td>libmicrohttpd</td><td>libmicrohttpd-dev</td><td>All NFs</td><td>HTTP/2 SBI server</td></tr>
+    <tr><td>libcurl (gnutls)</td><td>libcurl4-gnutls-dev</td><td>All NFs</td><td>HTTP/2 SBI client (NRF requests)</td></tr>
+    <tr><td>libnghttp2</td><td>libnghttp2-dev</td><td>All NFs</td><td>HTTP/2 framing</td></tr>
+    <tr><td>libtins</td><td>libtins-dev</td><td>UPF</td><td>Packet capture / GTP header parse</td></tr>
+    <tr><td>libtalloc</td><td>libtalloc-dev</td><td>All NFs</td><td>Samba memory pool allocator</td></tr>
+  </tbody>
+</table>
+
+<h4>Verification</h4>
+<pre><span class="cmd">pkg-config --modversion libmongoc-1.0 libyaml libgnutls libnghttp2</span></pre>
+<div class="expected"><span class="pass">1.23.3
+0.2.5
+3.7.3
+1.51.1</span></div>
+
+<h3><span class="step-num">6</span> MongoDB Installation</h3>
+
+<div class="callout info">
+  <div class="callout-icon">ℹ</div>
+  <div class="callout-body">
+    <strong>Dedicated instance — do not enable system mongod.service</strong>
+    Mason Core runs its own <code>mason-mongod.service</code> with a Pi-tuned config
+    (100 MB WiredTiger cache, loopback-only, snappy compression).
+    Installing the <code>mongodb-org</code> package only provides the <code>mongod</code> binary.
+  </div>
+</div>
+
+<h4>Pi 4 — MongoDB 4.4 (ARMv8.0 compatible)</h4>
+<pre><span class="cmd">wget -qO - https://www.mongodb.org/static/pgp/server-4.4.asc | sudo apt-key add -</span>
+
+<span class="cmd">echo "deb [ arch=arm64 ] https://repo.mongodb.org/apt/ubuntu focal/mongodb-org/4.4 multiverse" \
+  | sudo tee /etc/apt/sources.list.d/mongodb-org-4.4.list</span>
+
+<span class="cmd">sudo apt-get update
+sudo apt-get install -y mongodb-org</span>
+
+<span class="comment"># Prevent system mongod from auto-starting (mason-mongod replaces it)</span>
+<span class="cmd">sudo systemctl disable --now mongod || true</span></pre>
+
+<h4>Pi 5 — MongoDB 7.0 (ARMv8.2 required)</h4>
+<pre><span class="cmd">curl -fsSL https://www.mongodb.org/static/pgp/server-7.0.asc \
+  | sudo gpg -o /usr/share/keyrings/mongodb-server-7.0.gpg --dearmor
+
+echo "deb [ arch=arm64 signed-by=/usr/share/keyrings/mongodb-server-7.0.gpg ] \
+  https://repo.mongodb.org/apt/ubuntu jammy/mongodb-org/7.0 multiverse" \
+  | sudo tee /etc/apt/sources.list.d/mongodb-org-7.0.list
+
+sudo apt-get update
+sudo apt-get install -y mongodb-org
+sudo systemctl disable --now mongod || true</span></pre>
+
+<h4>Verification</h4>
+<pre><span class="cmd">mongod --version</span></pre>
+<div class="expected"><span class="pass">db version v4.4.x   (Pi 4)
+db version v7.0.x   (Pi 5)</span></div>
+
+<h3><span class="step-num">7</span> Node.js 20 LTS</h3>
+
+<p>Required by the Mason Web NF and its <code>prom-client</code> Prometheus exporter.</p>
+
+<pre><span class="cmd">curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt-get install -y nodejs</span></pre>
+
+<h4>Verification</h4>
+<pre><span class="cmd">node --version &amp;&amp; npm --version</span></pre>
+<div class="expected"><span class="pass">v20.x.x
+10.x.x</span></div>
+
+<h3><span class="step-num">8</span> Prometheus &amp; Node Exporter</h3>
+
+<pre><span class="comment"># Prometheus server (arm64 binary)</span>
+<span class="var">PROM_VER</span>=<span class="string">"2.51.2"</span>
+<span class="cmd">wget https://github.com/prometheus/prometheus/releases/download/v${PROM_VER}/prometheus-${PROM_VER}.linux-arm64.tar.gz
+tar xzf prometheus-${PROM_VER}.linux-arm64.tar.gz
+sudo cp prometheus-${PROM_VER}.linux-arm64/prometheus /usr/local/bin/
+sudo cp prometheus-${PROM_VER}.linux-arm64/promtool   /usr/local/bin/
+sudo cp -r prometheus-${PROM_VER}.linux-arm64/consoles /usr/share/prometheus/
+sudo cp -r prometheus-${PROM_VER}.linux-arm64/console_libraries /usr/share/prometheus/
+sudo useradd --no-create-home --shell /bin/false prometheus 2>/dev/null || true
+sudo mkdir -p /var/lib/mason-core/prometheus
+sudo chown prometheus:prometheus /var/lib/mason-core/prometheus
+rm -rf prometheus-${PROM_VER}.linux-arm64*</span>
+
+<span class="comment"># Node Exporter — Pi system metrics (CPU temp, RAM, disk)</span>
+<span class="var">NE_VER</span>=<span class="string">"1.8.0"</span>
+<span class="cmd">wget https://github.com/prometheus/node_exporter/releases/download/v${NE_VER}/node_exporter-${NE_VER}.linux-arm64.tar.gz
+tar xzf node_exporter-${NE_VER}.linux-arm64.tar.gz
+sudo cp node_exporter-${NE_VER}.linux-arm64/node_exporter /usr/local/bin/
+rm -rf node_exporter-${NE_VER}.linux-arm64*</span></pre>
+
+<h4>Verification</h4>
+<pre><span class="cmd">prometheus --version 2&gt;&amp;1 | head -1
+/usr/local/bin/node_exporter --version 2&gt;&amp;1 | head -1</span></pre>
+<div class="expected"><span class="pass">prometheus, version 2.51.2 ...
+node_exporter, version 1.8.0 ...</span></div>
+
+<h3><span class="step-num">9</span> Grafana OSS</h3>
+
+<pre><span class="cmd">curl -fsSL https://apt.grafana.com/gpg.key \
+  | sudo gpg --dearmor -o /usr/share/keyrings/grafana.gpg
+
+echo "deb [signed-by=/usr/share/keyrings/grafana.gpg] https://apt.grafana.com stable main" \
+  | sudo tee /etc/apt/sources.list.d/grafana.list
+
+sudo apt-get update
+sudo apt-get install -y grafana
+sudo mkdir -p /var/lib/mason-core/grafana
+sudo chown grafana:grafana /var/lib/mason-core/grafana</span></pre>
+
+<h4>Verification</h4>
+<pre><span class="cmd">grafana-server -v</span></pre>
+<div class="expected"><span class="pass">Version 10.x.x (commit: ..., branch: HEAD)</span></div>
+
+<h3><span class="step-num">10</span> Kernel Modules Required at Runtime</h3>
+
+<pre><span class="comment"># GTP-U TUN device (UPF needs /dev/net/tun)</span>
+<span class="cmd">sudo modprobe tun
+echo "tun" | sudo tee -a /etc/modules</span>
+
+<span class="comment"># SCTP (AMF N2 interface to gNB)</span>
+<span class="cmd">sudo modprobe sctp
+echo "sctp" | sudo tee -a /etc/modules</span></pre>
+
+<h4>Verification</h4>
+<pre><span class="cmd">lsmod | grep -E "^tun|^sctp"</span></pre>
+<div class="expected"><span class="pass">tun                    24576  0
+sctp                  385024  0</span></div>
+
+<!-- ═══════════════════════════════════════════════════
+     PART 3 — BUILD & BINARY VERIFICATION
+═══════════════════════════════════════════════════ -->
+<div class="part-break"></div>
+<div class="part-header">
+  <div class="part-label">Part 3</div>
+  <h2>Build &amp; Binary Verification</h2>
+  <p>Fetching source, compiling the 7 NF binaries, running the install script, and confirming each binary.</p>
+</div>
+
+<h3><span class="step-num">11</span> Get the Source Code</h3>
+
+<pre><span class="cmd">cd ~
+git clone https://github.com/YOUR-ORG/gmu-private-5g.git
+cd gmu-private-5g</span>
+
+<span class="comment"># Fetch open5gs Meson subprojects (freeDiameter, etc.)</span>
+<span class="cmd">cd open5gs
+meson subprojects download
+cd ..</span></pre>
+
+<h3><span class="step-num">12</span> Configure &amp; Build</h3>
+
+<p>The <code>-Dmason_core=true</code> flag instructs Meson to skip the 10 unused NFs
+(MME, HSS, SGW-C/U, PCRF, SCP, SEPP, PCF, NSSF, BSF), reducing compile time by ~60%.</p>
+
+<pre><span class="cmd">meson setup open5gs/build-mason open5gs/ \
+    --prefix=/usr \
+    -Dmason_core=true \
+    -Dbuildtype=release</span>
+
+<span class="comment"># -j4: use 4 cores; build takes ~20-30 min on Pi 4</span>
+<span class="cmd">ninja -C open5gs/build-mason -j4</span></pre>
+
+<div class="callout info">
+  <div class="callout-icon">ℹ</div>
+  <div class="callout-body">
+    <strong>Build time expectations</strong>
+    Pi 4 (4-core A72 @ 1.8 GHz): approximately 25–35 minutes with <code>-j4</code>.
+    Pi 5 (4-core A76 @ 2.4 GHz): approximately 12–18 minutes with <code>-j4</code>.
+    A swap file of at least 1 GB is recommended to avoid OOM linker failures on 2 GB boards.
+  </div>
+</div>
+
+<h3><span class="step-num">13</span> Install via Script</h3>
+
+<pre><span class="cmd">cd ~/gmu-private-5g
+sudo ./mason-core/scripts/install.sh</span></pre>
+
+<p>The install script performs these steps automatically:</p>
+<ul class="bullets">
+  <li>Copies 7 NF binaries to <code>/usr/bin/</code></li>
+  <li>Creates <code>/etc/mason-core/</code>, installs all YAML configs</li>
+  <li>Creates <code>/etc/mason-core/mongod/mongod.conf</code> (Pi-tuned)</li>
+  <li>Creates <code>/var/lib/mason-core/mongodb/</code> with correct ownership</li>
+  <li>Generates HomeNet X25519 + EC P-256 keys in <code>/etc/mason-core/hnet/</code></li>
+  <li>Installs all systemd <code>.service</code> + <code>.target</code> files and enables them</li>
+  <li>Disables system <code>mongod.service</code> if present</li>
+  <li>Enables IPv4 forwarding in <code>/etc/sysctl.conf</code></li>
+</ul>
+
+<h3><span class="step-num">14</span> Binary Verification</h3>
+
+<p>Confirm each NF binary is present, executable, and reports the correct version.</p>
+
+<pre><span class="comment"># Existence and permissions</span>
+<span class="cmd">for nf in nrf udr udm ausf upf smf amf; do
+  ls -lh /usr/bin/open5gs-${nf}d
+done</span></pre>
+
+<div class="expected"><span class="pass">-rwxr-xr-x 1 root root  2.8M Apr 15 10:22 /usr/bin/open5gs-nrfd
+-rwxr-xr-x 1 root root  3.1M Apr 15 10:22 /usr/bin/open5gs-udrd
+-rwxr-xr-x 1 root root  3.4M Apr 15 10:22 /usr/bin/open5gs-udmd
+-rwxr-xr-x 1 root root  3.2M Apr 15 10:22 /usr/bin/open5gs-ausfd
+-rwxr-xr-x 1 root root  4.1M Apr 15 10:22 /usr/bin/open5gs-upfd
+-rwxr-xr-x 1 root root  4.8M Apr 15 10:22 /usr/bin/open5gs-smfd
+-rwxr-xr-x 1 root root  5.3M Apr 15 10:22 /usr/bin/open5gs-amfd</span></div>
+
+<pre><span class="comment"># Version strings</span>
+<span class="cmd">for nf in nrf udr udm ausf upf smf amf; do
+  echo -n "open5gs-${nf}d: "
+  open5gs-${nf}d --version 2&gt;&amp;1 | head -1
+done</span></pre>
+
+<div class="expected"><span class="pass">open5gs-nrfd: Open5GS daemon v2.7.x
+open5gs-udrd: Open5GS daemon v2.7.x
+open5gs-udmd: Open5GS daemon v2.7.x
+open5gs-ausfd: Open5GS daemon v2.7.x
+open5gs-upfd: Open5GS daemon v2.7.x
+open5gs-smfd: Open5GS daemon v2.7.x
+open5gs-amfd: Open5GS daemon v2.7.x</span></div>
+
+<pre><span class="comment"># Confirm NOT-built NFs are absent (mason_core=true excludes these)</span>
+<span class="cmd">for nf in mme hss sgwc sgwu pcrf scp sepp pcf nssf bsf; do
+  bin="/usr/bin/open5gs-${nf}d"
+  [ -f "${bin}" ] &amp;&amp; echo "UNEXPECTED: ${bin}" || echo "OK (absent): open5gs-${nf}d"
+done</span></pre>
+
+<div class="expected"><span class="pass">OK (absent): open5gs-mmed
+OK (absent): open5gs-hssd
+OK (absent): open5gs-sgwcd
+OK (absent): open5gs-sgwud
+OK (absent): open5gs-pcrfd
+OK (absent): open5gs-scpd
+OK (absent): open5gs-seppd
+OK (absent): open5gs-pcfd
+OK (absent): open5gs-nssfd
+OK (absent): open5gs-bsfd</span></div>
+
+<pre><span class="comment"># Confirm shared library linkage is satisfied</span>
+<span class="cmd">ldd /usr/bin/open5gs-amfd | grep -E "not found|mongoc|sctp|yaml|gnutls"</span></pre>
+
+<div class="expected"><span class="pass">    libmongoc-1.0.so.0 =&gt; /usr/lib/aarch64-linux-gnu/libmongoc-1.0.so.0
+    libsctp.so.1 =&gt; /usr/lib/aarch64-linux-gnu/libsctp.so.1
+    libyaml-0.so.2 =&gt; /usr/lib/aarch64-linux-gnu/libyaml-0.so.2
+    libgnutls.so.30 =&gt; /usr/lib/aarch64-linux-gnu/libgnutls.so.30</span>
+<span class="warn">    (no "not found" lines = all dependencies satisfied)</span></div>
+
+<pre><span class="comment"># Verify HomeNet keys were generated</span>
+<span class="cmd">ls -l /etc/mason-core/hnet/</span></pre>
+
+<div class="expected"><span class="pass">-rw-r----- 1 root root  119 Apr 15 10:22 curve25519-1.key
+-rw-r----- 1 root root  306 Apr 15 10:22 secp256r1-2.key</span></div>
+
+<!-- ═══════════════════════════════════════════════════
+     PART 4 — SYSTEM CONFIGURATION
+═══════════════════════════════════════════════════ -->
+<div class="part-break"></div>
+<div class="part-header">
+  <div class="part-label">Part 4</div>
+  <h2>System Configuration</h2>
+  <p>PLMN identity, monitoring stack setup, Web NF, and network rules.</p>
+</div>
+
+<h3><span class="step-num">15</span> Configure PLMN Identity (AMF + NRF)</h3>
+
+<pre><span class="cmd">sudo nano /etc/mason-core/amf.yaml</span></pre>
+
+<p>Change the following fields to match your SIM card and gNB configuration:</p>
+
+<pre><span class="comment"># /etc/mason-core/amf.yaml  — PLMN section</span>
+guami:
+  - plmn_id:
+      mcc: <span class="string">999</span>    <span class="comment"># ← your Mobile Country Code</span>
+      mnc: <span class="string">70</span>     <span class="comment"># ← your Mobile Network Code</span>
+    amf_id:
+      region: 2
+      set: 1
+tai:
+  - plmn_id:
+      mcc: <span class="string">999</span>
+      mnc: <span class="string">70</span>
+    tac: <span class="string">1</span>       <span class="comment"># ← Tracking Area Code</span>
+plmn_support:
+  - plmn_id:
+      mcc: <span class="string">999</span>
+      mnc: <span class="string">70</span>
+    s_nssai:
+      - sst: 1    <span class="comment"># eMBB slice</span>
+network_name:
+  full: MasonCore
+  short: Mason</pre>
+
+<pre><span class="comment"># Mirror the same MCC/MNC in NRF</span>
+<span class="cmd">sudo nano /etc/mason-core/nrf.yaml</span>
+
+<span class="comment"># Change:</span>
+nrf:
+  serving:
+    - plmn_id:
+        mcc: <span class="string">999</span>
+        mnc: <span class="string">70</span></pre>
+
+<h3><span class="step-num">16</span> Install Monitoring Config Files</h3>
+
+<pre><span class="comment"># Prometheus config and alert rules</span>
+<span class="cmd">sudo cp mason-core/monitoring/prometheus.yml /etc/mason-core/prometheus.yml
+sudo cp mason-core/monitoring/alert-rules.yml /etc/mason-core/alert-rules.yml
+sudo chown prometheus:prometheus /etc/mason-core/prometheus.yml /etc/mason-core/alert-rules.yml</span>
+
+<span class="comment"># Grafana provisioning (datasource + dashboard + alert rules)</span>
+<span class="cmd">sudo mkdir -p /etc/mason-core/grafana/provisioning/{datasources,dashboards,alerting}
+sudo mkdir -p /etc/mason-core/grafana/dashboards
+
+sudo cp mason-core/monitoring/grafana/provisioning/datasources/prometheus.yml \
+  /etc/mason-core/grafana/provisioning/datasources/
+sudo cp mason-core/monitoring/grafana/provisioning/dashboards/mason-core.yml \
+  /etc/mason-core/grafana/provisioning/dashboards/
+sudo cp mason-core/monitoring/grafana/provisioning/alerting/mason-alerts.yml \
+  /etc/mason-core/grafana/provisioning/alerting/
+sudo cp mason-core/monitoring/grafana/dashboards/mason-core-overview.json \
+  /etc/mason-core/grafana/dashboards/
+sudo chown -R grafana:grafana /etc/mason-core/grafana/</span></pre>
+
+<h3><span class="step-num">17</span> Deploy Web NF</h3>
+
+<pre><span class="cmd">sudo mkdir -p /opt/mason-core/webui
+sudo cp -r ~/gmu-private-5g/mason-core/webui/* /opt/mason-core/webui/
+
+cd /opt/mason-core/webui
+sudo npm ci --omit=dev</span>
+
+<span class="comment"># Create environment file — change ADMIN_PASS and SECRET_KEY</span>
+<span class="cmd">sudo tee /etc/mason-core/webui.env &lt;&lt; 'EOF'
+ADMIN_USER=admin
+ADMIN_PASS=mason5g
+SECRET_KEY=change-this-to-a-random-string
+DB_URI=mongodb://localhost/open5gs
+PORT=3000
+EOF
+sudo chmod 600 /etc/mason-core/webui.env</span></pre>
+
+<h3><span class="step-num">18</span> IP Forwarding &amp; NAT</h3>
+
+<pre><span class="comment"># Enable IPv4 forwarding persistently</span>
+<span class="cmd">echo "net.ipv4.ip_forward=1" | sudo tee -a /etc/sysctl.conf
+sudo sysctl -p</span>
+
+<span class="comment"># NAT masquerade for UE traffic (subnet must match smf.yaml: 10.45.0.0/26)</span>
+<span class="cmd">sudo iptables -t nat -A POSTROUTING -s 10.45.0.0/26 ! -o ogstun -j MASQUERADE
+sudo netfilter-persistent save</span></pre>
+
+<!-- ═══════════════════════════════════════════════════
+     PART 5 — SERVICE VERIFICATION
+═══════════════════════════════════════════════════ -->
+<div class="part-break"></div>
+<div class="part-header">
+  <div class="part-label">Part 5</div>
+  <h2>Service Verification</h2>
+  <p>Starting Mason Core, verifying each service, confirming inter-NF communication.</p>
+</div>
+
+<h3><span class="step-num">19</span> Enable &amp; Start All Services</h3>
+
+<pre><span class="comment"># Enable systemd units</span>
+<span class="cmd">for unit in mason-mongod mason-nrf mason-udr mason-udm mason-ausf \
+            mason-upf mason-smf mason-amf mason-webui \
+            mason-prometheus mason-grafana; do
+  sudo systemctl enable ${unit}.service
+done
+sudo systemctl enable mason-core.target</span>
+
+<span class="comment"># Start the entire stack via the target</span>
+<span class="cmd">sudo systemctl start mason-core.target</span>
+
+<span class="comment"># Allow ~10 seconds for NRF discovery to complete</span>
+<span class="cmd">sleep 10</span></pre>
+
+<h3><span class="step-num">20</span> Service Status Verification</h3>
+
+<pre><span class="cmd">for unit in mason-mongod mason-nrf mason-udr mason-udm mason-ausf \
+            mason-upf mason-smf mason-amf mason-webui \
+            mason-prometheus mason-grafana; do
+  printf "%-20s %s\n" "${unit}:" "$(systemctl is-active ${unit}.service)"
+done</span></pre>
+
+<div class="expected"><span class="pass">mason-mongod:        active
+mason-nrf:           active
+mason-udr:           active
+mason-udm:           active
+mason-ausf:          active
+mason-upf:           active
+mason-smf:           active
+mason-amf:           active
+mason-webui:         active
+mason-prometheus:    active
+mason-grafana:       active</span></div>
+
+<h3><span class="step-num">21</span> Detailed NF Status (using Mason status script)</h3>
+
+<pre><span class="cmd">sudo ./mason-core/scripts/status.sh</span></pre>
+
+<div class="expected"><span class="pass">==> Mason Core NF Status
+
+NF         STATUS   PID        MEM      LAST LOG LINE
+---------- -------- ---------- -------- --------------------
+mongod     RUNNING  1234       42MB     ...
+nrf        RUNNING  1240       18MB     ...
+udr        RUNNING  1251       22MB     ...
+udm        RUNNING  1262       19MB     ...
+ausf       RUNNING  1273       20MB     ...
+upf        RUNNING  1284       28MB     ...
+smf        RUNNING  1295       24MB     ...
+amf        RUNNING  1306       31MB     ...
+
+  ogstun:  UP  (10.45.0.1/26)
+
+  All NFs are RUNNING.</span></div>
+
+<h3><span class="step-num">22</span> MongoDB Connectivity Verification</h3>
+
+<pre><span class="comment"># Confirm dedicated mason-mongod is listening on 127.0.0.1:27017</span>
+<span class="cmd">ss -tlnp | grep 27017</span></pre>
+
+<div class="expected"><span class="pass">LISTEN 0  128  127.0.0.1:27017  0.0.0.0:*  users:(("mongod",pid=1234,fd=11))</span></div>
+
+<pre><span class="comment"># Test MongoDB connectivity and list databases</span>
+<span class="cmd">mongosh --quiet --eval "db.adminCommand({listDatabases:1})" | grep name</span></pre>
+
+<div class="expected"><span class="pass">    name: 'admin',
+    name: 'config',
+    name: 'local',
+    name: 'open5gs',</span></div>
+
+<pre><span class="comment"># Check WiredTiger cache is within Pi limits</span>
+<span class="cmd">mongosh --quiet --eval "db.serverStatus().wiredTiger.cache['bytes currently in the cache']" open5gs</span></pre>
+
+<div class="expected"><span class="pass"><span class="warn">&#8818; 104857600   (≤ 100 MB — expected for idle system)</span></span></div>
+
+<h3><span class="step-num">23</span> NRF Registration Verification</h3>
+
+<p>Each NF registers with NRF at startup. Query NRF to confirm all NFs appear.</p>
+
+<pre><span class="comment"># List all NFs registered with NRF (SBI discovery)</span>
+<span class="cmd">curl -s http://127.0.0.10:7777/nnrf-nfm/v1/nf-instances \
+  | python3 -m json.tool \
+  | grep -E '"nfType"|"nfStatus"'</span></pre>
+
+<div class="expected"><span class="pass">        "nfType": "UDR",
+        "nfStatus": "REGISTERED",
+        "nfType": "UDM",
+        "nfStatus": "REGISTERED",
+        "nfType": "AUSF",
+        "nfStatus": "REGISTERED",
+        "nfType": "SMF",
+        "nfStatus": "REGISTERED",
+        "nfType": "AMF",
+        "nfStatus": "REGISTERED",</span></div>
+
+<h3><span class="step-num">24</span> UPF TUN Device Verification</h3>
+
+<pre><span class="cmd">ip link show ogstun
+ip addr show ogstun</span></pre>
+
+<div class="expected"><span class="pass">3: ogstun: &lt;POINTOPOINT,MULTICAST,NOARP,UP,LOWER_UP&gt; mtu 1400 qdisc fq_codel state UNKNOWN ...
+    link/none
+    inet 10.45.0.1/26 brd 10.45.0.63 scope global ogstun</span></div>
+
+<pre><span class="comment"># Confirm GTP-U port is listening</span>
+<span class="cmd">ss -ulnp | grep 2152</span></pre>
+
+<div class="expected"><span class="pass">UNCONN 0  0  0.0.0.0:2152  0.0.0.0:*  users:(("open5gs-upfd",pid=1284,fd=7))</span></div>
+
+<h3><span class="step-num">25</span> AMF SCTP Port Verification</h3>
+
+<pre><span class="cmd">ss -lnp --sctp | grep 38412</span></pre>
+
+<div class="expected"><span class="pass">LISTEN  0  128  0.0.0.0:38412  0.0.0.0:*  users:(("open5gs-amfd",pid=1306,fd=9))</span></div>
+
+<h3><span class="step-num">26</span> Prometheus Target Health Verification</h3>
+
+<pre><span class="cmd">curl -s http://localhost:9090/api/v1/targets \
+  | python3 -c "
+import sys, json
+data = json.load(sys.stdin)
+for t in data['data']['activeTargets']:
+    print(f\"{t['labels']['job']:20s}  {t['health']:6s}  {t['scrapeUrl']}\")"</span></pre>
+
+<div class="expected"><span class="pass">mason-amf             up     http://127.0.0.5:9090/metrics
+mason-smf             up     http://127.0.0.4:9090/metrics
+mason-upf             up     http://127.0.0.7:9090/metrics
+mason-webui           up     http://localhost:3000/api/metrics
+node                  up     http://localhost:9100/metrics</span></div>
+
+<h3><span class="step-num">27</span> Web NF Availability Verification</h3>
+
+<pre><span class="cmd">curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/health</span></pre>
+
+<div class="expected"><span class="pass">200</span></div>
+
+<pre><span class="cmd">curl -s http://localhost:3000/health | python3 -m json.tool</span></pre>
+
+<div class="expected"><span class="pass">{
+    "status": "ok",
+    "db": "connected",
+    "uptime": 47.3
+}</span></div>
+
+<!-- ═══════════════════════════════════════════════════
+     PART 6 — USER REGISTRATION & TESTING
+═══════════════════════════════════════════════════ -->
+<div class="part-break"></div>
+<div class="part-header">
+  <div class="part-label">Part 6</div>
+  <h2>User Registration &amp; Verification</h2>
+  <p>Registering subscribers via the Web NF and via API, then verifying database entries.</p>
+</div>
+
+<h3><span class="step-num">28</span> Registering a Subscriber via Web NF UI</h3>
+
+<ol class="steps">
+  <li>Open a browser and navigate to <code>http://&lt;pi-ip&gt;:3000</code></li>
+  <li>Log in with the credentials set in <code>/etc/mason-core/webui.env</code> (default: <strong>admin / mason5g</strong>)</li>
+  <li>Click <strong>"Register UE"</strong> in the left navigation</li>
+  <li>Fill in the subscriber form:</li>
+</ol>
+
+<table>
+  <thead><tr><th>Field</th><th>Example Value</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>IMSI</td><td><code>999700000000001</code></td><td>15 digits — MCC(3)+MNC(2)+MSIN(10)</td></tr>
+    <tr><td>Authentication K</td><td><code>465B5CE8B199B49FAA5F0A2EE238A6BC</code></td><td>128-bit key, 32 hex characters</td></tr>
+    <tr><td>Authentication OPc</td><td><code>E8ED289DEBA952E4283B54E88E6183CA</code></td><td>Use OPc (not OP). From SIM vendor CSV.</td></tr>
+    <tr><td>Slice SST</td><td><code>1</code></td><td>eMBB. Must match gNB slice configuration.</td></tr>
+    <tr><td>DNN</td><td><code>internet</code></td><td>Must match <code>smf.yaml</code> session DNN.</td></tr>
+    <tr><td>APN Ambr UL/DL</td><td><code>1 Gbps / 1 Gbps</code></td><td>Leave at default for lab testing.</td></tr>
+  </tbody>
+</table>
+
+<ol class="steps" start="5">
+  <li>Click <strong>"Register Subscriber"</strong></li>
+  <li>A green confirmation banner should appear: <em>"Subscriber 999700000000001 registered successfully."</em></li>
+</ol>
+
+<h3><span class="step-num">29</span> Registering via REST API</h3>
+
+<pre><span class="comment"># Step 1: Authenticate and obtain a session token</span>
+<span class="cmd">TOKEN=$(curl -s -X POST http://localhost:3000/api/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"admin","password":"mason5g"}' \
+  | python3 -c "import sys,json; print(json.load(sys.stdin)['token'])")
+echo "Token: ${TOKEN}"</span>
+
+<span class="comment"># Step 2: Register the subscriber</span>
+<span class="cmd">curl -s -X POST http://localhost:3000/api/subscribers \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer ${TOKEN}" \
+  -d '{
+    "imsi": "999700000000001",
+    "k":    "465B5CE8B199B49FAA5F0A2EE238A6BC",
+    "opc":  "E8ED289DEBA952E4283B54E88E6183CA",
+    "sst":  1,
+    "dnn":  "internet"
+  }' | python3 -m json.tool</span></pre>
+
+<div class="expected"><span class="pass">{
+    "status": "ok",
+    "imsi": "999700000000001",
+    "message": "Subscriber registered."
+}</span></div>
+
+<h3><span class="step-num">30</span> Database Verification — MongoDB Direct Query</h3>
+
+<pre><span class="comment"># List all registered subscribers</span>
+<span class="cmd">mongosh open5gs --quiet --eval \
+  "db.subscribers.find({},{imsi:1,_id:0,security:1}).pretty()"</span></pre>
+
+<div class="expected"><span class="pass">[
+  {
+    imsi: '999700000000001',
+    security: {
+      k: '465B5CE8B199B49FAA5F0A2EE238A6BC',
+      opc: 'E8ED289DEBA952E4283B54E88E6183CA',
+      amf: '8000',
+      sqn: Long('0')
+    }
+  }
+]</span></div>
+
+<pre><span class="comment"># Count registered subscribers</span>
+<span class="cmd">mongosh open5gs --quiet --eval "db.subscribers.countDocuments()"</span></pre>
+
+<div class="expected"><span class="pass">1</span></div>
+
+<h3><span class="step-num">31</span> Subscriber List via API Verification</h3>
+
+<pre><span class="cmd">curl -s http://localhost:3000/api/subscribers \
+  -H "Authorization: Bearer ${TOKEN}" \
+  | python3 -m json.tool | grep -E "imsi|total"</span></pre>
+
+<div class="expected"><span class="pass">    "total": 1,
+        "imsi": "999700000000001",</span></div>
+
+<h3><span class="step-num">32</span> Register Multiple Subscribers (Bulk Test)</h3>
+
+<pre><span class="comment"># Register 5 test subscribers (IMSI range 001-005)</span>
+<span class="cmd">for i in $(seq -w 1 5); do
+  curl -s -X POST http://localhost:3000/api/subscribers \
+    -H "Content-Type: application/json" \
+    -H "Authorization: Bearer ${TOKEN}" \
+    -d "{
+      \"imsi\": \"9997000000000${i}\",
+      \"k\":    \"465B5CE8B199B49FAA5F0A2EE238A6BC\",
+      \"opc\":  \"E8ED289DEBA952E4283B54E88E6183CA\",
+      \"sst\":  1,
+      \"dnn\":  \"internet\"
+    }" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['imsi'], d['status'])"
+done</span></pre>
+
+<div class="expected"><span class="pass">9997000000000001 ok
+9997000000000002 ok
+9997000000000003 ok
+9997000000000004 ok
+9997000000000005 ok</span></div>
+
+<pre><span class="comment"># Confirm count in database</span>
+<span class="cmd">mongosh open5gs --quiet --eval "db.subscribers.countDocuments()"</span></pre>
+<div class="expected"><span class="pass">5</span></div>
+
+<h3><span class="step-num">33</span> Delete Subscriber Verification</h3>
+
+<pre><span class="cmd">curl -s -X DELETE \
+  "http://localhost:3000/api/subscribers/9997000000000005" \
+  -H "Authorization: Bearer ${TOKEN}" \
+  | python3 -m json.tool</span></pre>
+
+<div class="expected"><span class="pass">{
+    "status": "ok",
+    "message": "Subscriber 9997000000000005 deleted."
+}</span></div>
+
+<pre><span class="cmd">mongosh open5gs --quiet --eval "db.subscribers.countDocuments()"</span></pre>
+<div class="expected"><span class="pass">4</span></div>
+
+<h3><span class="step-num">34</span> Audit Log Verification</h3>
+
+<pre><span class="cmd">curl -s "http://localhost:3000/api/audit_logs?limit=5" \
+  -H "Authorization: Bearer ${TOKEN}" \
+  | python3 -m json.tool | grep -E "action|imsi|timestamp"</span></pre>
+
+<div class="expected"><span class="pass">        "action": "DELETE_SUBSCRIBER",
+        "imsi": "9997000000000005",
+        "timestamp": "2026-04-15T10:45:00.000Z",
+        "action": "CREATE_SUBSCRIBER",
+        "imsi": "9997000000000004",
+        ...</span></div>
+
+<!-- ═══════════════════════════════════════════════════
+     PART 7 — MONITORING VERIFICATION
+═══════════════════════════════════════════════════ -->
+<div class="part-break"></div>
+<div class="part-header">
+  <div class="part-label">Part 7</div>
+  <h2>Monitoring Verification</h2>
+  <p>Confirming Prometheus metrics, Grafana dashboard, and alert rules are all functional.</p>
+</div>
+
+<h3><span class="step-num">35</span> Prometheus Metrics — NF Endpoints</h3>
+
+<pre><span class="comment"># AMF metrics (registrations, auth, sessions)</span>
+<span class="cmd">curl -s http://127.0.0.5:9090/metrics | grep -E "^fivegs_amf_" | head -10</span></pre>
+
+<div class="expected"><span class="pass">fivegs_amf_registered_ues_total 0
+fivegs_amf_session_total 0
+fivegs_amf_authentication_attempts_total{result="success"} 0
+fivegs_amf_authentication_attempts_total{result="failure"} 0</span></div>
+
+<pre><span class="comment"># SMF metrics (PDU sessions, IP pool)</span>
+<span class="cmd">curl -s http://127.0.0.4:9090/metrics | grep -E "^fivegs_smf_" | head -8</span></pre>
+
+<pre><span class="comment"># UPF metrics (GTP-U packets, throughput by QFI)</span>
+<span class="cmd">curl -s http://127.0.0.7:9090/metrics | grep -E "^fivegs_upf_" | head -8</span></pre>
+
+<h3><span class="step-num">36</span> Prometheus Metrics — Web NF Custom Metrics</h3>
+
+<pre><span class="cmd">curl -s http://localhost:3000/api/metrics | grep -E "^mason_" | head -20</span></pre>
+
+<div class="expected"><span class="pass">mason_registered_subscribers 4
+mason_ip_addresses_total 62
+mason_ip_addresses_allocated_total 0
+mason_api_requests_total{method="POST",route="/api/subscribers",status="201"} 5
+mason_api_requests_total{method="DELETE",route="/api/subscribers/:imsi",status="200"} 1
+mason_api_request_duration_seconds_bucket{le="0.1",...} 6
+mason_database_queries_total{operation="find",collection="subscribers"} 12
+mason_database_storage_bytes 65536</span></div>
+
+<h3><span class="step-num">37</span> Prometheus Query Verification</h3>
+
+<pre><span class="comment"># Query registered subscriber count via PromQL HTTP API</span>
+<span class="cmd">curl -s "http://localhost:9090/api/v1/query?query=mason_registered_subscribers" \
+  | python3 -c "
+import sys, json
+r = json.load(sys.stdin)['data']['result']
+print('mason_registered_subscribers =', r[0]['value'][1] if r else 'no data')"</span></pre>
+
+<div class="expected"><span class="pass">mason_registered_subscribers = 4</span></div>
+
+<pre><span class="comment"># IP pool utilisation</span>
+<span class="cmd">curl -s "http://localhost:9090/api/v1/query?query=mason_ip_addresses_allocated_total/mason_ip_addresses_total" \
+  | python3 -c "
+import sys, json
+r = json.load(sys.stdin)['data']['result']
+print('IP pool utilisation =', float(r[0]['value'][1])*100 if r else 'no data', '%')"</span></pre>
+
+<h3><span class="step-num">38</span> Grafana Dashboard Verification</h3>
+
+<ol class="steps">
+  <li>Open <code>http://&lt;pi-ip&gt;:3001</code> in a browser</li>
+  <li>Log in with default credentials: <strong>admin / mason5g</strong></li>
+  <li>Navigate to <strong>Dashboards → Mason Core 5G Overview</strong></li>
+  <li>Verify the following panels are present and show data (not "No data"):</li>
+</ol>
+
+<table>
+  <thead><tr><th>Panel Name</th><th>Expected Value (idle system)</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td>Registered Subscribers</td><td>4 (matches DB count)</td><td><span class="badge pass">PASS</span></td></tr>
+    <tr><td>Attached UEs</td><td>0 (no gNB connected)</td><td><span class="badge pass">PASS</span></td></tr>
+    <tr><td>IP Pool Utilisation</td><td>0% (no active sessions)</td><td><span class="badge pass">PASS</span></td></tr>
+    <tr><td>AMF Sessions</td><td>0</td><td><span class="badge pass">PASS</span></td></tr>
+    <tr><td>Pi CPU Temperature</td><td>45–65°C typical idle</td><td><span class="badge pass">PASS</span></td></tr>
+    <tr><td>Pi RAM Usage</td><td>200–400 MB with all NFs running</td><td><span class="badge pass">PASS</span></td></tr>
+    <tr><td>Prometheus Targets</td><td>All 5 targets UP</td><td><span class="badge pass">PASS</span></td></tr>
+  </tbody>
+</table>
+
+<h3><span class="step-num">39</span> Alert Rules Verification</h3>
+
+<pre><span class="comment"># List all Prometheus alert rules and their current state</span>
+<span class="cmd">curl -s http://localhost:9090/api/v1/rules \
+  | python3 -c "
+import sys, json
+data = json.load(sys.stdin)
+for group in data['data']['groups']:
+    for rule in group['rules']:
+        if rule.get('type') == 'alerting':
+            print(f\"{rule['name']:40s} {rule['state']}\")"</span></pre>
+
+<div class="expected"><span class="pass">NoRadiosConnected                        inactive
+HighRegistrationFailureRate              inactive
+HighPduSessionFailureRate                inactive
+IpPoolNearExhaustion                     inactive
+NoDataPlaneTraffic                       inactive
+HighApiErrorRate                         inactive
+HighApiLatency                           inactive
+AuthenticationFailureSpike               inactive
+HighDatabaseQueryLatency                 inactive
+LargeDatabaseSize                        inactive
+InstanceDown                             inactive
+HighMemoryUsage                          inactive
+HighCpuTemperature                       inactive
+HighDiskUsage                            inactive</span></div>
+
+<p class="footnote">All alerts show <em>inactive</em> on a fresh idle system — this is correct. They will fire when the defined conditions are met.</p>
+
+<!-- ═══════════════════════════════════════════════════
+     PART 8 — TROUBLESHOOTING
+═══════════════════════════════════════════════════ -->
+<div class="part-break"></div>
+<div class="part-header">
+  <div class="part-label">Part 8</div>
+  <h2>Troubleshooting Reference</h2>
+  <p>Diagnostic commands and resolutions for the most common failure modes.</p>
+</div>
+
+<h3><span class="step-num">40</span> Diagnostic Command Quick Reference</h3>
+
+<table>
+  <thead><tr><th>What to Check</th><th>Command</th></tr></thead>
+  <tbody>
+    <tr><td>All NF status + memory</td><td><code>sudo ./mason-core/scripts/status.sh</code></td></tr>
+    <tr><td>Systemd journal for one NF</td><td><code>journalctl -u mason-amf -n 50 --no-pager</code></td></tr>
+    <tr><td>Live combined log stream</td><td><code>journalctl -f -u mason-amf -u mason-smf -u mason-upf</code></td></tr>
+    <tr><td>All NF logs (last 100 lines)</td><td><code>journalctl -u "mason-*" -n 100 --no-pager</code></td></tr>
+    <tr><td>NRF registered NFs</td><td><code>curl -s http://127.0.0.10:7777/nnrf-nfm/v1/nf-instances</code></td></tr>
+    <tr><td>MongoDB status</td><td><code>systemctl status mason-mongod</code></td></tr>
+    <tr><td>MongoDB subscribers</td><td><code>mongosh open5gs --eval "db.subscribers.countDocuments()"</code></td></tr>
+    <tr><td>TUN device state</td><td><code>ip addr show ogstun</code></td></tr>
+    <tr><td>SCTP port (AMF)</td><td><code>ss -lnp --sctp | grep 38412</code></td></tr>
+    <tr><td>GTP-U port (UPF)</td><td><code>ss -ulnp | grep 2152</code></td></tr>
+    <tr><td>Prometheus targets</td><td><code>curl -s http://localhost:9090/api/v1/targets</code></td></tr>
+    <tr><td>Live UE GTP-U traffic</td><td><code>tcpdump -i ogstun -n</code></td></tr>
+  </tbody>
+</table>
+
+<h3><span class="step-num">41</span> Common Failures &amp; Resolutions</h3>
+
+<div class="no-break">
+<h4>UPF fails to start — "cannot open tun device"</h4>
+<pre><span class="cmd">lsmod | grep tun          <span class="comment"># check if module is loaded</span>
+sudo modprobe tun
+echo "tun" | sudo tee -a /etc/modules</span></pre>
+</div>
+
+<div class="no-break">
+<h4>AMF fails to start — "SCTP not available"</h4>
+<pre><span class="cmd">sudo modprobe sctp
+echo "sctp" | sudo tee -a /etc/modules</span></pre>
+</div>
+
+<div class="no-break">
+<h4>MongoDB fails on Pi 4 — "Illegal instruction"</h4>
+<div class="callout danger">
+  <div class="callout-icon">✕</div>
+  <div class="callout-body">
+    You are running MongoDB 5.0+ on a Pi 4 (ARMv8.0-A). MongoDB 5+ requires AVX instructions
+    available only on ARMv8.2-A (Pi 5). Downgrade to MongoDB 4.4 using the Pi 4 repo in Step 6.
+  </div>
+</div>
+</div>
+
+<div class="no-break">
+<h4>mason-mongod fails — "Data directory not found"</h4>
+<pre><span class="cmd">sudo mkdir -p /var/lib/mason-core/mongodb
+sudo chown mongodb:mongodb /var/lib/mason-core/mongodb
+sudo systemctl restart mason-mongod</span></pre>
+</div>
+
+<div class="no-break">
+<h4>Web NF shows "MongoDB connection failed"</h4>
+<pre><span class="comment"># Check mason-mongod (NOT system mongod)</span>
+<span class="cmd">sudo systemctl status mason-mongod
+sudo journalctl -u mason-mongod -n 30 --no-pager
+<span class="comment"># If stopped, restart:</span>
+sudo systemctl start mason-mongod</span></pre>
+</div>
+
+<div class="no-break">
+<h4>NFs show "no NRF connection" or fail to register</h4>
+<pre><span class="cmd">sudo systemctl status mason-nrf
+sudo journalctl -u mason-nrf --no-pager -n 30
+<span class="comment"># NRF must start before all other NFs. If dependency order is wrong:</span>
+sudo systemctl restart mason-core.target</span></pre>
+</div>
+
+<div class="no-break">
+<h4>UDR fails with "MongoDB connection error"</h4>
+<pre><span class="comment"># UDR depends on mason-mongod. Confirm order:</span>
+<span class="cmd">systemctl show mason-udr.service | grep -E "After|Requires"</span>
+<span class="comment"># Should show: Requires=mason-mongod.service</span></pre>
+</div>
+
+<div class="no-break">
+<h4>Grafana shows "No data" on all panels</h4>
+<pre><span class="cmd"><span class="comment"># Check Prometheus data source from Grafana</span>
+curl -s http://localhost:9090/-/healthy   <span class="comment"># should return "Prometheus Server is Healthy."</span>
+<span class="comment"># Check Grafana service</span>
+systemctl status mason-grafana
+journalctl -u mason-grafana -n 20 --no-pager</span></pre>
+</div>
+
+<h3><span class="step-num">42</span> Verification Checklist Summary</h3>
+
+<ul class="checklist">
+  <li><div class="check-box"></div>All build dependencies installed (<code>pkg-config</code> confirms versions)</li>
+  <li><div class="check-box"></div>MongoDB installed, system <code>mongod.service</code> disabled</li>
+  <li><div class="check-box"></div>Node.js 20 + npm installed (<code>node --version</code> = v20.x)</li>
+  <li><div class="check-box"></div>Prometheus + Node Exporter binaries in <code>/usr/local/bin/</code></li>
+  <li><div class="check-box"></div>Grafana installed via APT</li>
+  <li><div class="check-box"></div>Kernel modules <code>tun</code> and <code>sctp</code> loaded and in <code>/etc/modules</code></li>
+  <li><div class="check-box"></div>Mason Core built with <code>-Dmason_core=true</code> (10 NFs absent, 7 present)</li>
+  <li><div class="check-box"></div><code>ldd</code> shows no missing shared libraries for all 7 binaries</li>
+  <li><div class="check-box"></div>HomeNet keys generated in <code>/etc/mason-core/hnet/</code></li>
+  <li><div class="check-box"></div>PLMN (MCC/MNC/TAC) updated in <code>amf.yaml</code> and <code>nrf.yaml</code></li>
+  <li><div class="check-box"></div>All 11 services show <code>active</code> after <code>systemctl start mason-core.target</code></li>
+  <li><div class="check-box"></div>NRF returns 5 NFs as <code>REGISTERED</code></li>
+  <li><div class="check-box"></div><code>ogstun</code> interface is UP with <code>10.45.0.1/26</code></li>
+  <li><div class="check-box"></div>AMF SCTP port 38412 is LISTEN</li>
+  <li><div class="check-box"></div>UPF GTP-U UDP port 2152 is open</li>
+  <li><div class="check-box"></div>MongoDB on <code>127.0.0.1:27017</code>, <code>open5gs</code> database exists</li>
+  <li><div class="check-box"></div>Subscriber registered via Web NF UI</li>
+  <li><div class="check-box"></div>Subscriber visible in MongoDB (<code>db.subscribers.countDocuments()</code> ≥ 1)</li>
+  <li><div class="check-box"></div>All 5 Prometheus scrape targets are <code>up</code></li>
+  <li><div class="check-box"></div><code>mason_registered_subscribers</code> metric matches DB count</li>
+  <li><div class="check-box"></div>Grafana "Mason Core 5G Overview" dashboard loads without errors</li>
+  <li><div class="check-box"></div>All 14 alert rules show <code>inactive</code> state</li>
+</ul>
+
+<hr/>
+
+<p style="text-align:center; color:#9ca3af; font-size:8pt; margin-top:20px;">
+  Mason Core Installation &amp; Testing Guide · George Mason University Private 5G Research Lab ·
+  Built on Open5GS (AGPL-3.0) · April 2026
+</p>
+
+</div><!-- .content -->
+</body>
+</html>

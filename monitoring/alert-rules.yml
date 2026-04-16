@@ -1,0 +1,205 @@
+groups:
+
+  # ── Network Health ─────────────────────────────────────────────────────────
+  - name: mason_network_health
+    rules:
+
+    - alert: NoRadiosConnected
+      expr: gnb == 0
+      for: 2m
+      labels:
+        severity: critical
+        component: amf
+      annotations:
+        summary: "No gNBs connected to Mason Core"
+        description: >
+          Zero gNodeBs have been connected for 2 minutes.
+          The AMF NGAP interface may be unreachable or the gNB configuration is wrong.
+
+    - alert: HighRegistrationFailureRate
+      expr: >
+        (
+          rate(fivegs_amffunction_rm_reginitfail[5m])
+          /
+          (rate(fivegs_amffunction_rm_reginitreq[5m]) + 1e-9)
+        ) > 0.10
+      for: 5m
+      labels:
+        severity: critical
+        component: amf
+      annotations:
+        summary: "High UE registration failure rate (>10%)"
+        description: >
+          More than 10% of initial registration attempts are failing.
+          Check SIM credentials in UDR, AUSF auth configuration, or AMF PLMN settings.
+
+    - alert: HighPduSessionFailureRate
+      expr: >
+        (
+          rate(fivegs_smffunction_sm_pdusessioncreationfail[5m])
+          /
+          (rate(fivegs_smffunction_sm_pdusessioncreationreq[5m]) + 1e-9)
+        ) > 0.10
+      for: 5m
+      labels:
+        severity: critical
+        component: smf
+      annotations:
+        summary: "High PDU session failure rate (>10%)"
+        description: >
+          More than 10% of PDU session establishment attempts are failing.
+          Check SMF-UPF PFCP connectivity and UE IP pool availability.
+
+    - alert: IpPoolNearExhaustion
+      expr: >
+        (mason_ip_addresses_allocated_total / mason_ip_addresses_total) > 0.90
+      for: 1m
+      labels:
+        severity: warning
+        component: upf
+      annotations:
+        summary: "UE IP address pool is >90% allocated"
+        description: >
+          The 10.45.0.0/16 pool is nearly full. Expand the subnet in
+          /etc/mason-core/smf.yaml and /etc/mason-core/upf.yaml, then restart SMF and UPF.
+
+    - alert: NoDataPlaneTraffic
+      expr: >
+        (gnb > 0) and
+        (rate(fivegs_upfunction_gtp_indatapktn3upf[10m]) == 0) and
+        (rate(fivegs_upfunction_gtp_outdatapktn3upf[10m]) == 0)
+      for: 10m
+      labels:
+        severity: critical
+        component: upf
+      annotations:
+        summary: "gNBs connected but zero user-plane traffic for 10 minutes"
+        description: >
+          Radios are connected but no GTP-U packets are flowing through the UPF.
+          Check ogstun interface, iptables NAT rules, and UPF-gNB N3 connectivity.
+
+  # ── API Health (Mason Web NF) ──────────────────────────────────────────────
+  - name: mason_api_health
+    rules:
+
+    - alert: HighApiErrorRate
+      expr: >
+        (
+          rate(mason_api_requests_total{status=~"5.."}[5m])
+          /
+          (rate(mason_api_requests_total[5m]) + 1e-9)
+        ) > 0.05
+      for: 5m
+      labels:
+        severity: warning
+        component: webui
+      annotations:
+        summary: "Mason Web NF returning >5% HTTP 5xx errors"
+        description: "High server-error rate on the subscriber management API."
+
+    - alert: HighApiLatency
+      expr: >
+        histogram_quantile(0.99,
+          rate(mason_api_request_duration_seconds_bucket[5m])
+        ) > 2
+      for: 5m
+      labels:
+        severity: warning
+        component: webui
+      annotations:
+        summary: "Mason Web NF P99 latency >2 seconds"
+        description: "API response times are elevated. Check MongoDB performance."
+
+    - alert: AuthenticationFailureSpike
+      expr: >
+        (
+          rate(mason_api_authentication_attempts_total{result="failure"}[5m])
+          /
+          (rate(mason_api_authentication_attempts_total[5m]) + 1e-9)
+        ) > 0.25
+      for: 5m
+      labels:
+        severity: warning
+        component: webui
+      annotations:
+        summary: "High Web NF authentication failure rate (>25%)"
+        description: "More than 25% of login attempts are failing. Possible brute-force attack."
+
+  # ── Database Health ────────────────────────────────────────────────────────
+  - name: mason_database_health
+    rules:
+
+    - alert: HighDatabaseQueryLatency
+      expr: >
+        histogram_quantile(0.99,
+          rate(mason_database_query_duration_seconds_bucket[5m])
+        ) > 0.5
+      for: 5m
+      labels:
+        severity: warning
+        component: udr
+      annotations:
+        summary: "MongoDB query P99 latency >500ms"
+        description: >
+          Database queries are slow. On Raspberry Pi, this may be caused by
+          SD card I/O saturation. Consider moving MongoDB data to a USB SSD.
+
+    - alert: LargeDatabaseSize
+      expr: mason_database_storage_bytes > 1073741824
+      for: 10m
+      labels:
+        severity: warning
+        component: udr
+      annotations:
+        summary: "MongoDB database >1 GiB"
+        description: "The open5gs MongoDB database has grown beyond 1 GiB. Check available disk space."
+
+  # ── Infrastructure (Raspberry Pi) ─────────────────────────────────────────
+  - name: mason_infrastructure
+    rules:
+
+    - alert: InstanceDown
+      expr: up == 0
+      for: 1m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Mason Core NF {{ $labels.job }} is unreachable"
+        description: "Prometheus cannot scrape {{ $labels.job }} at {{ $labels.instance }}."
+
+    - alert: HighMemoryUsage
+      expr: >
+        (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) > 1073741824
+      for: 5m
+      labels:
+        severity: warning
+        component: pi
+      annotations:
+        summary: "Raspberry Pi memory usage >1 GiB"
+        description: >
+          System RAM consumption has exceeded 1 GiB for 5 minutes.
+          Consider reducing max_ue in NF configs or upgrading to Pi 4 4GB.
+
+    - alert: HighCpuTemperature
+      expr: node_thermal_zone_temp{type="cpu-thermal"} > 80
+      for: 2m
+      labels:
+        severity: warning
+        component: pi
+      annotations:
+        summary: "Raspberry Pi CPU temperature >80°C"
+        description: "CPU is throttling. Add active cooling (fan) to maintain performance."
+
+    - alert: HighDiskUsage
+      expr: >
+        (
+          (node_filesystem_size_bytes{mountpoint="/"} - node_filesystem_free_bytes{mountpoint="/"})
+          / node_filesystem_size_bytes{mountpoint="/"}
+        ) > 0.85
+      for: 5m
+      labels:
+        severity: warning
+        component: pi
+      annotations:
+        summary: "SD card / filesystem >85% full"
+        description: "Disk space is running low. Clean old logs or expand storage."

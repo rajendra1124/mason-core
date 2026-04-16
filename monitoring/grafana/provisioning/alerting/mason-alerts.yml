@@ -1,0 +1,181 @@
+apiVersion: 1
+
+# Grafana-managed alert rules that mirror Ella Core's alert set.
+# These work alongside the Prometheus alerting rules in alert-rules.yml.
+# Grafana evaluates these directly against the Prometheus datasource.
+
+groups:
+  - orgId: 1
+    name: Mason Core Network Health
+    folder: Mason Core Alerts
+    interval: 1m
+    rules:
+
+      - uid: mason-alert-no-radios
+        title: No Radios Connected
+        condition: C
+        data:
+          - refId: A
+            datasourceUid: __default__
+            model:
+              expr: gnb
+              instant: true
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              conditions:
+                - { evaluator: { type: lt, params: [1] }, operator: { type: and }, query: { params: [A] } }
+        noDataState: Alerting
+        execErrState: Alerting
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: No gNBs connected for 2 minutes
+
+      - uid: mason-alert-reg-failure
+        title: High Registration Failure Rate
+        condition: C
+        data:
+          - refId: A
+            datasourceUid: __default__
+            model:
+              expr: >
+                rate(fivegs_amffunction_rm_reginitfail[5m]) /
+                (rate(fivegs_amffunction_rm_reginitreq[5m]) + 0.001)
+              instant: true
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              conditions:
+                - { evaluator: { type: gt, params: [0.10] }, operator: { type: and }, query: { params: [A] } }
+        noDataState: OK
+        execErrState: OK
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: Registration failure rate exceeds 10%
+
+      - uid: mason-alert-pdu-failure
+        title: High PDU Session Failure Rate
+        condition: C
+        data:
+          - refId: A
+            datasourceUid: __default__
+            model:
+              expr: >
+                rate(fivegs_smffunction_sm_pdusessioncreationfail[5m]) /
+                (rate(fivegs_smffunction_sm_pdusessioncreationreq[5m]) + 0.001)
+              instant: true
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              conditions:
+                - { evaluator: { type: gt, params: [0.10] }, operator: { type: and }, query: { params: [A] } }
+        noDataState: OK
+        execErrState: OK
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: PDU session failure rate exceeds 10%
+
+      - uid: mason-alert-ip-pool
+        title: IP Pool Near Exhaustion
+        condition: C
+        data:
+          - refId: A
+            datasourceUid: __default__
+            model:
+              expr: >
+                mason_ip_addresses_allocated_total /
+                mason_ip_addresses_total
+              instant: true
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              conditions:
+                - { evaluator: { type: gt, params: [0.90] }, operator: { type: and }, query: { params: [A] } }
+        noDataState: OK
+        execErrState: OK
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: UE IP address pool is >90% allocated
+
+      - uid: mason-alert-api-errors
+        title: High API Error Rate
+        condition: C
+        data:
+          - refId: A
+            datasourceUid: __default__
+            model:
+              expr: >
+                rate(mason_api_requests_total{status=~"5.."}[5m]) /
+                (rate(mason_api_requests_total[5m]) + 0.001)
+              instant: true
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              conditions:
+                - { evaluator: { type: gt, params: [0.05] }, operator: { type: and }, query: { params: [A] } }
+        noDataState: OK
+        execErrState: OK
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Mason Web NF HTTP 5xx rate exceeds 5%
+
+      - uid: mason-alert-memory
+        title: High Memory Usage
+        condition: C
+        data:
+          - refId: A
+            datasourceUid: __default__
+            model:
+              expr: node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes
+              instant: true
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              conditions:
+                - { evaluator: { type: gt, params: [1073741824] }, operator: { type: and }, query: { params: [A] } }
+        noDataState: OK
+        execErrState: OK
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Raspberry Pi memory usage exceeds 1 GiB
+
+      - uid: mason-alert-temperature
+        title: High CPU Temperature
+        condition: C
+        data:
+          - refId: A
+            datasourceUid: __default__
+            model:
+              expr: node_thermal_zone_temp{type="cpu-thermal"}
+              instant: true
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              conditions:
+                - { evaluator: { type: gt, params: [80] }, operator: { type: and }, query: { params: [A] } }
+        noDataState: OK
+        execErrState: OK
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: Pi CPU temperature exceeds 80°C — throttling may occur

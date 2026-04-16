@@ -1,0 +1,25 @@
+# Mason Core — UDR (Unified Data Repository)
+# Uses the dedicated mason-mongod.service (NOT the system mongod.service).
+# mongod is tuned for Pi 3: wiredTigerCacheSizeGB=0.1, loopback-only.
+# See mason-core/mongod/mongod.conf for the full database configuration.
+
+db_uri: mongodb://localhost/open5gs
+
+logger:
+  file:
+    path: /var/log/mason-core/udr.log
+  level: warn
+
+global:
+  max:
+    ue: 32
+    peer: 8
+
+udr:
+  sbi:
+    server:
+      - address: 127.0.0.20
+        port: 7777
+    client:
+      nrf:
+        - uri: http://127.0.0.10:7777

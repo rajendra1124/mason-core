@@ -1,0 +1,33 @@
+# Mason Core — UDM (Unified Data Management)
+# Provides subscriber authentication vectors and authorization.
+# Raspberry Pi optimized: direct NRF, no SCP, no metrics.
+# HomeNet keys (SUCI concealment): generate with:
+#   openssl genpkey -algorithm X25519 -out /etc/mason-core/hnet/curve25519-1.key
+#   openssl ecparam -name prime256v1 -genkey -conv_form compressed \
+#           -out /etc/mason-core/hnet/secp256r1-2.key
+
+logger:
+  file:
+    path: /var/log/mason-core/udm.log
+  level: warn
+
+global:
+  max:
+    ue: 32
+    peer: 8
+
+udm:
+  hnet:
+    - id: 1
+      scheme: 1
+      key: /etc/mason-core/hnet/curve25519-1.key
+    - id: 2
+      scheme: 2
+      key: /etc/mason-core/hnet/secp256r1-2.key
+  sbi:
+    server:
+      - address: 127.0.0.12
+        port: 7777
+    client:
+      nrf:
+        - uri: http://127.0.0.10:7777

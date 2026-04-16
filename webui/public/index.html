@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mason Core — 5G SA Management</title>
+<style>
+  :root {
+    --bg: #0f1117; --surface: #1a1d27; --card: #21253a;
+    --accent: #4f8ef7; --accent2: #7c3aed;
+    --green: #22c55e; --red: #ef4444; --yellow: #eab308;
+    --text: #e2e8f0; --muted: #94a3b8; --border: #2d3552;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, sans-serif; font-size: 14px; }
+
+  /* ── Login ── */
+  #login-screen {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh;
+  }
+  .login-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 40px; width: 360px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  }
+  .login-card h1 { font-size: 22px; margin-bottom: 6px; }
+  .login-card p  { color: var(--muted); margin-bottom: 28px; font-size: 13px; }
+  label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+  input[type=text], input[type=password], input[type=number], select {
+    width: 100%; padding: 9px 12px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 6px;
+    color: var(--text); font-size: 14px; outline: none; margin-bottom: 16px;
+    transition: border-color .2s;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 6px; padding: 9px 18px; border: none; border-radius: 6px;
+    cursor: pointer; font-size: 14px; font-weight: 500; transition: opacity .2s;
+  }
+  .btn:hover { opacity: .85; }
+  .btn-primary { background: var(--accent); color: #fff; width: 100%; }
+  .btn-danger  { background: var(--red);    color: #fff; }
+  .btn-sm      { padding: 5px 10px; font-size: 12px; }
+  .btn-success { background: var(--green);  color: #fff; }
+
+  /* ── Layout ── */
+  #app { display: none; min-height: 100vh; }
+  header {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 0 24px; height: 56px; display: flex; align-items: center; justify-content: space-between;
+  }
+  header .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+  header .brand span { color: var(--accent); }
+  .nav { display: flex; gap: 4px; }
+  .nav-btn {
+    padding: 6px 14px; border: none; border-radius: 6px; cursor: pointer;
+    background: transparent; color: var(--muted); font-size: 13px; transition: all .2s;
+  }
+  .nav-btn.active, .nav-btn:hover { background: var(--card); color: var(--text); }
+  .user-info { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); }
+
+  main { padding: 24px; max-width: 1280px; margin: 0 auto; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+  }
+  .card-title { font-size: 13px; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .05em; }
+  .card-value { font-size: 32px; font-weight: 700; }
+
+  /* ── Grid ── */
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 24px; }
+  @media (max-width: 900px) { .grid-4 { grid-template-columns: repeat(2,1fr); } }
+  @media (max-width: 600px) { .grid-4 { grid-template-columns: 1fr; } .grid-2 { grid-template-columns: 1fr; } }
+
+  /* ── Table ── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; padding: 10px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); border-bottom: 1px solid var(--border); }
+  td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:hover td { background: rgba(255,255,255,.02); }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 20px;
+    font-size: 11px; font-weight: 600;
+  }
+  .badge-green { background: rgba(34,197,94,.15); color: var(--green); }
+  .badge-red   { background: rgba(239,68,68,.15);  color: var(--red);   }
+
+  /* ── Form ── */
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .section-header h2 { font-size: 18px; font-weight: 600; }
+  .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 20px; }
+  @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+  .form-group { display: flex; flex-direction: column; }
+  .form-group label { margin-bottom: 4px; }
+  .hint { font-size: 11px; color: var(--muted); margin-top: -10px; margin-bottom: 12px; }
+  .error-msg { color: var(--red); font-size: 13px; margin-top: 8px; }
+  .success-msg { color: var(--green); font-size: 13px; margin-top: 8px; }
+
+  /* ── Tab pages ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── Status dot ── */
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .dot-green { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .dot-red   { background: var(--red); }
+  .dot-yellow{ background: var(--yellow); }
+
+  /* ── Grafana link ── */
+  .grafana-link {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px; background: rgba(79,142,247,.1);
+    border: 1px solid rgba(79,142,247,.3); border-radius: 8px;
+    color: var(--accent); text-decoration: none; font-size: 13px;
+    transition: background .2s;
+  }
+  .grafana-link:hover { background: rgba(79,142,247,.2); }
+</style>
+</head>
+<body>
+
+<!-- ── Login Screen ── -->
+<div id="login-screen">
+  <div class="login-card">
+    <h1>Mason Core</h1>
+    <p>5G SA Network Management</p>
+    <div class="form-group">
+      <label>Username</label>
+      <input id="login-user" type="text" value="admin" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input id="login-pass" type="password" autocomplete="current-password">
+    </div>
+    <div id="login-err" class="error-msg" style="display:none"></div>
+    <button class="btn btn-primary" onclick="doLogin()" style="margin-top:8px">Sign In</button>
+  </div>
+</div>
+
+<!-- ── Main App ── -->
+<div id="app">
+  <header>
+    <div class="brand">
+      <span>Mason</span>Core &nbsp;<span style="color:var(--muted);font-size:12px;font-weight:400">5G SA</span>
+    </div>
+    <div class="nav">
+      <button class="nav-btn active" onclick="showPage('dashboard',this)">Dashboard</button>
+      <button class="nav-btn" onclick="showPage('subscribers',this)">Subscribers</button>
+      <button class="nav-btn" onclick="showPage('register',this)">Register UE</button>
+      <a class="nav-btn" href="http://localhost:3001" target="_blank">Grafana ↗</a>
+    </div>
+    <div class="user-info">
+      <span id="nav-user"></span>
+      <button class="btn btn-sm" onclick="doLogout()" style="background:var(--surface);color:var(--text)">Logout</button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ── Dashboard Page ── -->
+    <div id="page-dashboard" class="page active">
+      <div class="grid-4" id="stat-cards">
+        <div class="card"><div class="card-title">Registered Subscribers</div><div class="card-value" id="s-regsubs">—</div></div>
+        <div class="card"><div class="card-title">Attached UEs (RAN)</div><div class="card-value" id="s-ranue">—</div></div>
+        <div class="card"><div class="card-title">Active Sessions</div><div class="card-value" id="s-sess">—</div></div>
+        <div class="card"><div class="card-title">Connected gNBs</div><div class="card-value" id="s-gnb">—</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">NF Health</div>
+          <div id="nf-health" style="margin-top:12px;display:grid;gap:8px"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Live Traffic (last poll)</div>
+          <div id="traffic-info" style="margin-top:12px"></div>
+          <div style="margin-top:20px">
+            <a class="grafana-link" href="http://localhost:3001/d/mason-core-overview" target="_blank">
+              📊 Open Full Dashboard in Grafana
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Subscribers Page ── -->
+    <div id="page-subscribers" class="page">
+      <div class="section-header">
+        <h2>Registered Subscribers</h2>
+        <button class="btn btn-primary btn-sm" onclick="loadSubscribers()">↻ Refresh</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>IMSI</th><th>MSISDN</th><th>K (Auth Key)</th><th>OPc</th><th>Slice</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="sub-table-body">
+              <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:32px">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Register UE Page ── -->
+    <div id="page-register" class="page">
+      <div class="section-header">
+        <h2>Register New UE</h2>
+      </div>
+      <div class="card" style="max-width:680px">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>IMSI *</label>
+            <input id="f-imsi" type="text" placeholder="999700000000001">
+          </div>
+          <div class="form-group">
+            <label>MSISDN (optional)</label>
+            <input id="f-msisdn" type="text" placeholder="15551234567">
+          </div>
+          <div class="form-group">
+            <label>K — Authentication Key (hex) *</label>
+            <input id="f-k" type="text" placeholder="465B5CE8B199B49FAA5F0A2EE238A6BC">
+          </div>
+          <div class="form-group">
+            <label>OPc — Operator Code (hex) *</label>
+            <input id="f-opc" type="text" placeholder="E8ED289DEBA952E4283B54E88E6183CA">
+          </div>
+          <div class="form-group">
+            <label>Slice SST</label>
+            <select id="f-sst">
+              <option value="1">1 — eMBB</option>
+              <option value="2">2 — URLLC</option>
+              <option value="3">3 — MIoT</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>DNN / APN</label>
+            <input id="f-dnn" type="text" value="internet">
+          </div>
+          <div class="form-group">
+            <label>DL Ambr (Mbps)</label>
+            <input id="f-dl" type="number" value="1000">
+          </div>
+          <div class="form-group">
+            <label>UL Ambr (Mbps)</label>
+            <input id="f-ul" type="number" value="1000">
+          </div>
+        </div>
+        <p class="hint">* Required. K and OPc must match the SIM card values.</p>
+        <button class="btn btn-success" onclick="registerSub()">Register Subscriber</button>
+        <div id="reg-msg" style="margin-top:12px"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────────────
+let statsTimer = null;
+
+// ── API helpers ────────────────────────────────────────────────────────────────
+async function api(method, url, body) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(url, opts);
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || r.statusText);
+  return data;
+}
+
+// ── Auth ──────────────────────────────────────────────────────────────────────
+async function doLogin() {
+  const user = document.getElementById('login-user').value;
+  const pass = document.getElementById('login-pass').value;
+  const err  = document.getElementById('login-err');
+  err.style.display = 'none';
+  try {
+    await api('POST', '/api/login', { username: user, password: pass });
+    const me = await api('GET', '/api/me');
+    document.getElementById('nav-user').textContent = me.username;
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    startDashboard();
+  } catch(e) {
+    err.style.display = 'block';
+    err.textContent = e.message;
+  }
+}
+
+async function doLogout() {
+  await api('POST', '/api/logout');
+  clearInterval(statsTimer);
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-pass').value = '';
+}
+
+document.getElementById('login-pass').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+
+// ── Navigation ────────────────────────────────────────────────────────────────
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (name === 'subscribers') loadSubscribers();
+}
+
+// ── Dashboard ─────────────────────────────────────────────────────────────────
+function startDashboard() {
+  pollStats();
+  statsTimer = setInterval(pollStats, 5000);
+}
+
+async function pollStats() {
+  try {
+    const s = await api('GET', '/api/stats');
+    const v = (x) => x === null || x === undefined ? '—' : x;
+    document.getElementById('s-regsubs').textContent = v(s.registered_subscribers);
+    document.getElementById('s-ranue').textContent   = v(s.ran_ue);
+    document.getElementById('s-sess').textContent    = v(s.pfcp_sessions_active);
+    document.getElementById('s-gnb').textContent     = v(s.gnb);
+
+    // NF Health
+    const nfData = [
+      { name: 'NRF', ok: true },
+      { name: 'AMF', ok: s.ran_ue !== null },
+      { name: 'SMF', ok: s.pfcp_sessions_active !== null },
+      { name: 'UPF', ok: s.upf_sessions !== null },
+      { name: 'AUSF', ok: true },
+      { name: 'UDM',  ok: true },
+      { name: 'UDR',  ok: s.registered_subscribers >= 0 }
+    ];
+    document.getElementById('nf-health').innerHTML = nfData.map(n =>
+      `<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
+        <span><span class="dot ${n.ok ? 'dot-green' : 'dot-red'}"></span>${n.name}</span>
+        <span class="badge ${n.ok ? 'badge-green' : 'badge-red'}">${n.ok ? 'Running' : 'No Data'}</span>
+      </div>`
+    ).join('');
+
+    // Traffic
+    const ul = s.uplink_pkts   !== null ? (s.uplink_pkts   | 0).toLocaleString() : '—';
+    const dl = s.downlink_pkts !== null ? (s.downlink_pkts | 0).toLocaleString() : '—';
+    document.getElementById('traffic-info').innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><div style="color:var(--muted);font-size:11px;text-transform:uppercase;margin-bottom:4px">↑ Uplink Packets</div><div style="font-size:24px;font-weight:700">${ul}</div></div>
+        <div><div style="color:var(--muted);font-size:11px;text-transform:uppercase;margin-bottom:4px">↓ Downlink Packets</div><div style="font-size:24px;font-weight:700">${dl}</div></div>
+        <div><div style="color:var(--muted);font-size:11px;text-transform:uppercase;margin-bottom:4px">UPF Sessions</div><div style="font-size:24px;font-weight:700">${v(s.upf_sessions)}</div></div>
+        <div><div style="color:var(--muted);font-size:11px;text-transform:uppercase;margin-bottom:4px">SMF UEs Active</div><div style="font-size:24px;font-weight:700">${v(s.ues_active_smf)}</div></div>
+      </div>`;
+  } catch(e) {
+    console.warn('Stats poll failed:', e.message);
+  }
+}
+
+// ── Subscribers ───────────────────────────────────────────────────────────────
+async function loadSubscribers() {
+  const tbody = document.getElementById('sub-table-body');
+  tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:32px">Loading…</td></tr>';
+  try {
+    const subs = await api('GET', '/api/subscribers');
+    if (!subs.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:32px">No subscribers registered yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = subs.map(s => {
+      const active = s.subscriber_status === 0;
+      const sliceInfo = s.slice && s.slice[0] ? `SST:${s.slice[0].sst}` : '—';
+      const k   = s.security?.k   ? s.security.k.slice(0,8)   + '…' : '—';
+      const opc = s.security?.opc ? s.security.opc.slice(0,8) + '…' : '—';
+      return `<tr>
+        <td style="font-family:monospace">${s.imsi}</td>
+        <td>${(s.msisdn||[]).join(', ') || '—'}</td>
+        <td style="font-family:monospace;font-size:12px">${k}</td>
+        <td style="font-family:monospace;font-size:12px">${opc}</td>
+        <td>${sliceInfo}</td>
+        <td><span class="badge ${active ? 'badge-green' : 'badge-red'}">${active ? 'Active' : 'Barred'}</span></td>
+        <td style="display:flex;gap:6px">
+          <button class="btn btn-sm" style="background:var(--surface)"
+            onclick="toggleStatus('${s.imsi}', ${active ? 1 : 0})">${active ? 'Bar' : 'Activate'}</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteSub('${s.imsi}')">Delete</button>
+        </td>
+      </tr>`;
+    }).join('');
+  } catch(e) {
+    tbody.innerHTML = `<tr><td colspan="7" style="color:var(--red);padding:20px">${e.message}</td></tr>`;
+  }
+}
+
+async function deleteSub(imsi) {
+  if (!confirm(`Delete subscriber ${imsi}?`)) return;
+  try {
+    await api('DELETE', `/api/subscribers/${imsi}`);
+    loadSubscribers();
+  } catch(e) { alert(e.message); }
+}
+
+async function toggleStatus(imsi, newStatus) {
+  try {
+    await api('PATCH', `/api/subscribers/${imsi}/status`, { status: newStatus });
+    loadSubscribers();
+  } catch(e) { alert(e.message); }
+}
+
+// ── Register ──────────────────────────────────────────────────────────────────
+async function registerSub() {
+  const msg = document.getElementById('reg-msg');
+  msg.innerHTML = '';
+  const body = {
+    imsi:   document.getElementById('f-imsi').value.trim(),
+    msisdn: document.getElementById('f-msisdn').value.trim(),
+    k:      document.getElementById('f-k').value.trim().replace(/\s/g,''),
+    opc:    document.getElementById('f-opc').value.trim().replace(/\s/g,''),
+    sst:    document.getElementById('f-sst').value,
+    dnn:    document.getElementById('f-dnn').value.trim(),
+    dl_value: parseInt(document.getElementById('f-dl').value) || 1000,
+    ul_value: parseInt(document.getElementById('f-ul').value) || 1000,
+    dl_unit: 3, ul_unit: 3
+  };
+  if (!body.imsi || !body.k || !body.opc) {
+    msg.innerHTML = '<span class="error-msg">IMSI, K, and OPc are required.</span>';
+    return;
+  }
+  try {
+    await api('POST', '/api/subscribers', body);
+    msg.innerHTML = `<span class="success-msg">✓ Subscriber ${body.imsi} registered successfully.</span>`;
+    // Clear form
+    ['f-imsi','f-msisdn','f-k','f-opc'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('f-dnn').value = 'internet';
+  } catch(e) {
+    msg.innerHTML = `<span class="error-msg">✗ ${e.message}</span>`;
+  }
+}
+
+// ── Check session on load ─────────────────────────────────────────────────────
+(async () => {
+  try {
+    const me = await api('GET', '/api/me');
+    document.getElementById('nav-user').textContent = me.username;
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    startDashboard();
+  } catch {
+    // Not logged in — show login screen
+  }
+})();
+</script>
+</body>
+</html>

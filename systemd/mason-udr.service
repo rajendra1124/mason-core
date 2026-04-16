@@ -1,0 +1,17 @@
+[Unit]
+Description=Mason Core UDR (Unified Data Repository)
+After=network.target mason-mongod.service mason-nrf.service
+Requires=mason-mongod.service
+PartOf=mason-core.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/open5gs-udrd -c /etc/mason-core/udr.yaml
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=65536
+MemoryMax=64M
+CPUWeight=100
+
+[Install]
+WantedBy=mason-core.target

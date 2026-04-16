@@ -1,0 +1,22 @@
+# Mason Core — AUSF (Authentication Server Function)
+# Handles 5G AKA / EAP-AKA' authentication procedures.
+# Raspberry Pi optimized: direct NRF, no SCP, no metrics.
+
+logger:
+  file:
+    path: /var/log/mason-core/ausf.log
+  level: warn
+
+global:
+  max:
+    ue: 32
+    peer: 8
+
+ausf:
+  sbi:
+    server:
+      - address: 127.0.0.11
+        port: 7777
+    client:
+      nrf:
+        - uri: http://127.0.0.10:7777

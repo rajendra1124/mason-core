@@ -1,0 +1,20 @@
+[Unit]
+Description=Mason Core Web NF (Subscriber Management Portal)
+After=network.target mongodb.service mason-udr.service
+PartOf=mason-core.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/mason-core/webui
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=DB_URI=mongodb://localhost/open5gs
+EnvironmentFile=-/etc/mason-core/webui.env
+ExecStart=/usr/bin/node /opt/mason-core/webui/server.js
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+MemoryMax=128M
+
+[Install]
+WantedBy=mason-core.target

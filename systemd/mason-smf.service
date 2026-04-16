@@ -1,0 +1,16 @@
+[Unit]
+Description=Mason Core SMF (Session Management Function)
+After=network.target mason-nrf.service mason-upf.service mason-udm.service
+PartOf=mason-core.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/open5gs-smfd -c /etc/mason-core/smf.yaml
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=65536
+MemoryMax=128M
+CPUWeight=100
+
+[Install]
+WantedBy=mason-core.target

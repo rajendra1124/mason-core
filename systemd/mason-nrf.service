@@ -1,0 +1,17 @@
+[Unit]
+Description=Mason Core NRF (Network Repository Function)
+After=network.target
+PartOf=mason-core.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/open5gs-nrfd -c /etc/mason-core/nrf.yaml
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=65536
+# Resource limits for Raspberry Pi
+MemoryMax=64M
+CPUWeight=100
+
+[Install]
+WantedBy=mason-core.target

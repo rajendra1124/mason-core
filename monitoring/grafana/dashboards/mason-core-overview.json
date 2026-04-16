@@ -1,0 +1,136 @@
+{
+  "__inputs": [], "__requires": [],
+  "annotations": {"list": []},
+  "description": "Mason Core 5G SA — UE registration, sessions, live traffic, IP pool, API health, and audit logs",
+  "editable": true, "fiscalYearStartMonth": 0, "graphTooltip": 1,
+  "id": null, "links": [], "panels": [
+
+    {"collapsed":false,"gridPos":{"h":1,"w":24,"x":0,"y":0},"id":100,"title":"Live Status","type":"row"},
+
+    {"datasource":"Prometheus","fieldConfig":{"defaults":{"color":{"mode":"thresholds"},"thresholds":{"mode":"absolute","steps":[{"color":"green","value":null},{"color":"yellow","value":10},{"color":"red","value":50}]},"unit":"short"},"overrides":[]},"gridPos":{"h":4,"w":3,"x":0,"y":1},"id":1,"options":{"reduceOptions":{"calcs":["lastNotNull"]},"colorMode":"background","graphMode":"none","justifyMode":"center"},"title":"Attached UEs","type":"stat",
+    "targets":[{"expr":"ran_ue","legendFormat":"RAN UEs","refId":"A"}]},
+
+    {"datasource":"Prometheus","fieldConfig":{"defaults":{"color":{"mode":"thresholds"},"thresholds":{"mode":"absolute","steps":[{"color":"green","value":null},{"color":"yellow","value":20},{"color":"red","value":100}]},"unit":"short"},"overrides":[]},"gridPos":{"h":4,"w":3,"x":3,"y":1},"id":2,"options":{"reduceOptions":{"calcs":["lastNotNull"]},"colorMode":"background","graphMode":"none","justifyMode":"center"},"title":"Registered Subscribers","type":"stat",
+    "targets":[{"expr":"mason_registered_subscribers","legendFormat":"Subscribers","refId":"A"}]},
+
+    {"datasource":"Prometheus","fieldConfig":{"defaults":{"color":{"mode":"thresholds"},"thresholds":{"mode":"absolute","steps":[{"color":"green","value":null},{"color":"yellow","value":20},{"color":"red","value":100}]},"unit":"short"},"overrides":[]},"gridPos":{"h":4,"w":3,"x":6,"y":1},"id":3,"options":{"reduceOptions":{"calcs":["lastNotNull"]},"colorMode":"background","graphMode":"none","justifyMode":"center"},"title":"Active PDU Sessions","type":"stat",
+    "targets":[{"expr":"pfcp_sessions_active","legendFormat":"Sessions","refId":"A"}]},
+
+    {"datasource":"Prometheus","fieldConfig":{"defaults":{"color":{"mode":"thresholds"},"thresholds":{"mode":"absolute","steps":[{"color":"green","value":null},{"color":"yellow","value":3},{"color":"red","value":10}]},"unit":"short"},"overrides":[]},"gridPos":{"h":4,"w":3,"x":9,"y":1},"id":4,"options":{"reduceOptions":{"calcs":["lastNotNull"]},"colorMode":"background","graphMode":"none","justifyMode":"center"},"title":"Connected gNBs","type":"stat",
+    "targets":[{"expr":"gnb","legendFormat":"gNBs","refId":"A"}]},
+
+    {"datasource":"Prometheus","fieldConfig":{"defaults":{"color":{"mode":"thresholds"},"thresholds":{"mode":"absolute","steps":[{"color":"green","value":null},{"color":"yellow","value":70},{"color":"red","value":90}]},"unit":"percent","min":0,"max":100},"overrides":[]},"gridPos":{"h":4,"w":4,"x":12,"y":1},"id":5,"options":{"reduceOptions":{"calcs":["lastNotNull"]},"colorMode":"background","graphMode":"area","justifyMode":"center"},"title":"IP Pool Usage %","type":"stat",
+    "targets":[{"expr":"100 * mason_ip_addresses_allocated_total / mason_ip_addresses_total","legendFormat":"Pool %","refId":"A"}]},
+
+    {"datasource":"Prometheus","fieldConfig":{"defaults":{"color":{"mode":"thresholds"},"thresholds":{"mode":"absolute","steps":[{"color":"green","value":null},{"color":"orange","value":80},{"color":"red","value":95}]},"unit":"percent","min":0,"max":100},"overrides":[]},"gridPos":{"h":4,"w":4,"x":16,"y":1},"id":6,"options":{"reduceOptions":{"calcs":["lastNotNull"]},"colorMode":"background","graphMode":"area","justifyMode":"center"},"title":"Pi CPU %","type":"stat",
+    "targets":[{"expr":"100-(avg(rate(node_cpu_seconds_total{mode=\"idle\"}[30s]))*100)","legendFormat":"CPU","refId":"A"}]},
+
+    {"datasource":"Prometheus","fieldConfig":{"defaults":{"color":{"mode":"thresholds"},"thresholds":{"mode":"absolute","steps":[{"color":"green","value":null},{"color":"orange","value":70},{"color":"red","value":90}]},"unit":"celsius"},"overrides":[]},"gridPos":{"h":4,"w":4,"x":20,"y":1},"id":7,"options":{"reduceOptions":{"calcs":["lastNotNull"]},"colorMode":"background","graphMode":"area","justifyMode":"center"},"title":"Pi Temperature °C","type":"stat",
+    "targets":[{"expr":"node_thermal_zone_temp{type=\"cpu-thermal\"}","legendFormat":"°C","refId":"A"}]},
+
+    {"collapsed":false,"gridPos":{"h":1,"w":24,"x":0,"y":5},"id":101,"title":"UE Registrations & Auth","type":"row"},
+
+    {"datasource":"Prometheus","fieldConfig":{"defaults":{"color":{"mode":"palette-classic"},"unit":"reqps"},"overrides":[]},"gridPos":{"h":8,"w":12,"x":0,"y":6},"id":10,"options":{"tooltip":{"mode":"multi"},"legend":{"displayMode":"table","placement":"bottom","calcs":["mean","lastNotNull"]}},"title":"Registration Rate","type":"timeseries",
+    "targets":[
+      {"expr":"rate(fivegs_amffunction_rm_reginitreq[1m])","legendFormat":"Init Req","refId":"A"},
+      {"expr":"rate(fivegs_amffunction_rm_reginitsucc[1m])","legendFormat":"Init Success","refId":"B"},
+      {"expr":"rate(fivegs_amffunction_rm_reginitfail[1m])","legendFormat":"Init Failed","refId":"C"},
+      {"expr":"rate(fivegs_amffunction_rm_regmobreq[1m])","legendFormat":"Mobility Req","refId":"D"},
+      {"expr":"rate(fivegs_amffunction_rm_regperiodreq[1m])","legendFormat":"Periodic Req","refId":"E"}
+    ]},
+
+    {"datasource":"Prometheus","fieldConfig":{"defaults":{"color":{"mode":"palette-classic"},"unit":"reqps"},"overrides":[]},"gridPos":{"h":8,"w":12,"x":12,"y":6},"id":11,"options":{"tooltip":{"mode":"multi"},"legend":{"displayMode":"table","placement":"bottom","calcs":["mean","lastNotNull"]}},"title":"Authentication Rate","type":"timeseries",
+    "targets":[
+      {"expr":"rate(fivegs_amffunction_amf_authreq[1m])","legendFormat":"Auth Requests","refId":"A"},
+      {"expr":"rate(fivegs_amffunction_amf_authreject[1m])","legendFormat":"Auth Rejected","refId":"B"},
+      {"expr":"rate(fivegs_amffunction_amf_authfail[1m])","legendFormat":"Auth Failed","refId":"C"},
+      {"expr":"rate(mason_api_authentication_attempts_total{result=\"failure\"}[1m])","legendFormat":"WebUI Auth Failed","refId":"D"}
+    ]},
+
+    {"collapsed":false,"gridPos":{"h":1,"w":24,"x":0,"y":14},"id":102,"title":"Live Traffic (User Plane)","type":"row"},
+
+    {"datasource":"Prometheus","fieldConfig":{"defaults":{"color":{"mode":"palette-classic"},"unit":"pps"},"overrides":[]},"gridPos":{"h":8,"w":12,"x":0,"y":15},"id":20,"options":{"tooltip":{"mode":"multi"},"legend":{"displayMode":"table","placement":"bottom","calcs":["mean","max","lastNotNull"]}},"title":"GTP-U Packets/s (N3 Interface)","type":"timeseries",
+    "targets":[
+      {"expr":"rate(fivegs_upfunction_gtp_indatapktn3upf[10s])","legendFormat":"↑ Uplink pkt/s","refId":"A"},
+      {"expr":"rate(fivegs_upfunction_gtp_outdatapktn3upf[10s])","legendFormat":"↓ Downlink pkt/s","refId":"B"}
+    ]},
+
+    {"datasource":"Prometheus","fieldConfig":{"defaults":{"color":{"mode":"palette-classic"},"unit":"binBps"},"overrides":[]},"gridPos":{"h":8,"w":12,"x":12,"y":15},"id":21,"options":{"tooltip":{"mode":"multi"},"legend":{"displayMode":"table","placement":"bottom","calcs":["mean","max","lastNotNull"]}},"title":"GTP-U Throughput by QFI","type":"timeseries",
+    "targets":[
+      {"expr":"rate(fivegs_upfunction_gtp_indatavolumeqosleveln3upf[10s])","legendFormat":"↑ UL {{qfi}}","refId":"A"},
+      {"expr":"rate(fivegs_upfunction_gtp_outdatavolumeqosleveln3upf[10s])","legendFormat":"↓ DL {{qfi}}","refId":"B"}
+    ]},
+
+    {"collapsed":false,"gridPos":{"h":1,"w":24,"x":0,"y":23},"id":103,"title":"PDU Sessions & IP Pool","type":"row"},
+
+    {"datasource":"Prometheus","fieldConfig":{"defaults":{"color":{"mode":"palette-classic"},"unit":"reqps"},"overrides":[]},"gridPos":{"h":8,"w":8,"x":0,"y":24},"id":30,"options":{"tooltip":{"mode":"multi"},"legend":{"displayMode":"table","placement":"bottom","calcs":["mean","lastNotNull"]}},"title":"PDU Session Creation Rate","type":"timeseries",
+    "targets":[
+      {"expr":"rate(fivegs_smffunction_sm_pdusessioncreationreq[1m])","legendFormat":"PDU Req","refId":"A"},
+      {"expr":"rate(fivegs_smffunction_sm_pdusessioncreationsucc[1m])","legendFormat":"PDU Success","refId":"B"},
+      {"expr":"rate(fivegs_smffunction_sm_pdusessioncreationfail[1m])","legendFormat":"PDU Failed","refId":"C"}
+    ]},
+
+    {"datasource":"Prometheus","fieldConfig":{"defaults":{"color":{"mode":"palette-classic"},"unit":"short"},"overrides":[]},"gridPos":{"h":8,"w":8,"x":8,"y":24},"id":31,"options":{"tooltip":{"mode":"multi"},"legend":{"displayMode":"table","placement":"bottom","calcs":["lastNotNull"]}},"title":"Active Sessions","type":"timeseries",
+    "targets":[
+      {"expr":"ues_active","legendFormat":"Active UEs (SMF)","refId":"A"},
+      {"expr":"bearers_active","legendFormat":"Active Bearers","refId":"B"},
+      {"expr":"fivegs_upfunction_upf_sessionnbr","legendFormat":"UPF Sessions","refId":"C"},
+      {"expr":"fivegs_smffunction_sm_sessionnbr","legendFormat":"SMF Sessions","refId":"D"}
+    ]},
+
+    {"datasource":"Prometheus","fieldConfig":{"defaults":{"color":{"mode":"thresholds"},"thresholds":{"mode":"absolute","steps":[{"color":"green","value":null},{"color":"yellow","value":70},{"color":"red","value":90}]},"unit":"percentunit","min":0,"max":1},"overrides":[]},"gridPos":{"h":8,"w":8,"x":16,"y":24},"id":32,"options":{"reduceOptions":{"calcs":["lastNotNull"]},"orientation":"horizontal","textMode":"auto","colorMode":"background"},"title":"IP Pool: Allocated / Total","type":"gauge",
+    "targets":[
+      {"expr":"mason_ip_addresses_allocated_total / mason_ip_addresses_total","legendFormat":"Pool Usage","refId":"A"}
+    ]},
+
+    {"collapsed":false,"gridPos":{"h":1,"w":24,"x":0,"y":32},"id":104,"title":"Mason Web NF API Health","type":"row"},
+
+    {"datasource":"Prometheus","fieldConfig":{"defaults":{"color":{"mode":"palette-classic"},"unit":"reqps"},"overrides":[]},"gridPos":{"h":7,"w":12,"x":0,"y":33},"id":40,"options":{"tooltip":{"mode":"multi"},"legend":{"displayMode":"table","placement":"bottom","calcs":["mean","lastNotNull"]}},"title":"API Request Rate by Status","type":"timeseries",
+    "targets":[
+      {"expr":"sum by(status) (rate(mason_api_requests_total[1m]))","legendFormat":"HTTP {{status}}","refId":"A"}
+    ]},
+
+    {"datasource":"Prometheus","fieldConfig":{"defaults":{"color":{"mode":"palette-classic"},"unit":"s"},"overrides":[]},"gridPos":{"h":7,"w":12,"x":12,"y":33},"id":41,"options":{"tooltip":{"mode":"multi"},"legend":{"displayMode":"table","placement":"bottom","calcs":["mean","lastNotNull"]}},"title":"API Latency (P50 / P95 / P99)","type":"timeseries",
+    "targets":[
+      {"expr":"histogram_quantile(0.50, rate(mason_api_request_duration_seconds_bucket[1m]))","legendFormat":"P50","refId":"A"},
+      {"expr":"histogram_quantile(0.95, rate(mason_api_request_duration_seconds_bucket[1m]))","legendFormat":"P95","refId":"B"},
+      {"expr":"histogram_quantile(0.99, rate(mason_api_request_duration_seconds_bucket[1m]))","legendFormat":"P99","refId":"C"}
+    ]},
+
+    {"datasource":"Prometheus","fieldConfig":{"defaults":{"color":{"mode":"palette-classic"},"unit":"reqps"},"overrides":[]},"gridPos":{"h":7,"w":12,"x":0,"y":40},"id":42,"options":{"tooltip":{"mode":"multi"},"legend":{"displayMode":"table","placement":"bottom","calcs":["mean","lastNotNull"]}},"title":"API Request Rate by Endpoint","type":"timeseries",
+    "targets":[
+      {"expr":"sum by(endpoint,method) (rate(mason_api_requests_total[1m]))","legendFormat":"{{method}} {{endpoint}}","refId":"A"}
+    ]},
+
+    {"datasource":"Prometheus","fieldConfig":{"defaults":{"color":{"mode":"palette-classic"},"unit":"s"},"overrides":[]},"gridPos":{"h":7,"w":12,"x":12,"y":40},"id":43,"options":{"tooltip":{"mode":"multi"},"legend":{"displayMode":"table","placement":"bottom","calcs":["mean","max","lastNotNull"]}},"title":"MongoDB Query Latency (P99 by collection)","type":"timeseries",
+    "targets":[
+      {"expr":"histogram_quantile(0.99, sum by(le,collection) (rate(mason_database_query_duration_seconds_bucket[1m])))","legendFormat":"P99 {{collection}}","refId":"A"}
+    ]},
+
+    {"collapsed":false,"gridPos":{"h":1,"w":24,"x":0,"y":47},"id":105,"title":"Raspberry Pi System","type":"row"},
+
+    {"datasource":"Prometheus","fieldConfig":{"defaults":{"color":{"mode":"palette-classic"},"unit":"percent","min":0,"max":100},"overrides":[]},"gridPos":{"h":6,"w":8,"x":0,"y":48},"id":50,"options":{"tooltip":{"mode":"multi"},"legend":{"displayMode":"list","placement":"bottom"}},"title":"CPU Usage per Core","type":"timeseries",
+    "targets":[{"expr":"100-(rate(node_cpu_seconds_total{mode=\"idle\"}[30s])*100)","legendFormat":"Core {{cpu}}","refId":"A"}]},
+
+    {"datasource":"Prometheus","fieldConfig":{"defaults":{"color":{"mode":"palette-classic"},"unit":"bytes"},"overrides":[]},"gridPos":{"h":6,"w":8,"x":8,"y":48},"id":51,"options":{"tooltip":{"mode":"multi"},"legend":{"displayMode":"list","placement":"bottom"}},"title":"Memory Usage","type":"timeseries",
+    "targets":[
+      {"expr":"node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes","legendFormat":"Used","refId":"A"},
+      {"expr":"node_memory_MemAvailable_bytes","legendFormat":"Available","refId":"B"},
+      {"expr":"mason_database_storage_bytes","legendFormat":"MongoDB DB Size","refId":"C"}
+    ]},
+
+    {"datasource":"Prometheus","fieldConfig":{"defaults":{"color":{"mode":"palette-classic"},"unit":"percent","min":0,"max":100},"overrides":[]},"gridPos":{"h":6,"w":8,"x":16,"y":48},"id":52,"options":{"tooltip":{"mode":"multi"},"legend":{"displayMode":"list","placement":"bottom"}},"title":"Disk Usage %","type":"timeseries",
+    "targets":[{"expr":"100*((node_filesystem_size_bytes{mountpoint=\"/\"}-node_filesystem_free_bytes{mountpoint=\"/\"})/node_filesystem_size_bytes{mountpoint=\"/\"})","legendFormat":"/ (root)","refId":"A"}]}
+
+  ],
+  "refresh": "5s",
+  "schemaVersion": 38,
+  "tags": ["mason-core","5g","open5gs"],
+  "templating": {"list": []},
+  "time": {"from": "now-15m","to": "now"},
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Mason Core 5G Overview",
+  "uid": "mason-core-overview",
+  "version": 2
+}

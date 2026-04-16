@@ -1,0 +1,16 @@
+[Unit]
+Description=Mason Core AUSF (Authentication Server Function)
+After=network.target mason-nrf.service mason-udm.service
+PartOf=mason-core.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/open5gs-ausfd -c /etc/mason-core/ausf.yaml
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=65536
+MemoryMax=64M
+CPUWeight=100
+
+[Install]
+WantedBy=mason-core.target

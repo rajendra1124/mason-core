@@ -1,0 +1,26 @@
+[Unit]
+Description=Mason Core Grafana (Monitoring Dashboard)
+After=network.target mason-prometheus.service
+PartOf=mason-core.target
+
+[Service]
+Type=simple
+User=grafana
+Environment=GF_SERVER_HTTP_PORT=3001
+Environment=GF_SERVER_DOMAIN=localhost
+Environment=GF_SECURITY_ADMIN_USER=admin
+Environment=GF_SECURITY_ADMIN_PASSWORD=mason5g
+Environment=GF_PATHS_PROVISIONING=/etc/mason-core/grafana/provisioning
+Environment=GF_PATHS_DATA=/var/lib/mason-core/grafana
+Environment=GF_PATHS_LOGS=/var/log/mason-core
+Environment=GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/etc/mason-core/grafana/dashboards/mason-core-overview.json
+ExecStart=/usr/sbin/grafana-server \
+  --config=/etc/grafana/grafana.ini \
+  --homepath=/usr/share/grafana
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+MemoryMax=256M
+
+[Install]
+WantedBy=mason-core.target

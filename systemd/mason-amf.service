@@ -1,0 +1,16 @@
+[Unit]
+Description=Mason Core AMF (Access and Mobility Management Function)
+After=network.target mason-nrf.service mason-smf.service mason-ausf.service mason-udm.service
+PartOf=mason-core.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/open5gs-amfd -c /etc/mason-core/amf.yaml
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=65536
+MemoryMax=128M
+CPUWeight=200
+
+[Install]
+WantedBy=mason-core.target

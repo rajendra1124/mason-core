@@ -1,0 +1,16 @@
+[Unit]
+Description=Mason Core UDM (Unified Data Management)
+After=network.target mason-nrf.service mason-udr.service
+PartOf=mason-core.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/open5gs-udmd -c /etc/mason-core/udm.yaml
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=65536
+MemoryMax=64M
+CPUWeight=100
+
+[Install]
+WantedBy=mason-core.target

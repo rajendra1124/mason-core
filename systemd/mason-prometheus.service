@@ -1,0 +1,22 @@
+[Unit]
+Description=Mason Core Prometheus (Metrics Collector)
+After=network.target
+PartOf=mason-core.target
+
+[Service]
+Type=simple
+User=prometheus
+ExecStart=/usr/local/bin/prometheus \
+  --config.file=/etc/mason-core/prometheus.yml \
+  --storage.tsdb.path=/var/lib/mason-core/prometheus \
+  --storage.tsdb.retention.time=7d \
+  --storage.tsdb.retention.size=1GB \
+  --web.listen-address=0.0.0.0:9090 \
+  --web.enable-lifecycle
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+MemoryMax=256M
+
+[Install]
+WantedBy=mason-core.target

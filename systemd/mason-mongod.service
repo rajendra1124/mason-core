@@ -1,0 +1,34 @@
+[Unit]
+Description=Mason Core MongoDB (dedicated, Pi-tuned)
+After=network.target
+PartOf=mason-core.target
+# Does NOT depend on the system mongod.service — this is fully self-contained.
+
+[Service]
+Type=forking
+User=mongodb
+Group=mongodb
+
+# Create data and log dirs if absent (first boot)
+ExecStartPre=/bin/mkdir -p /var/lib/mason-core/mongodb
+ExecStartPre=/bin/chown mongodb:mongodb /var/lib/mason-core/mongodb
+
+ExecStart=/usr/bin/mongod \
+  --config /etc/mason-core/mongod/mongod.conf \
+  --fork
+
+ExecStop=/usr/bin/mongod \
+  --config /etc/mason-core/mongod/mongod.conf \
+  --shutdown
+
+# If mongod crashes, wait 5 s before restart to avoid rapid SD card writes
+Restart=on-failure
+RestartSec=5
+
+TimeoutStartSec=60
+TimeoutStopSec=30
+LimitNOFILE=64000
+MemoryMax=256M    # 100 MB WiredTiger cache + mongod overhead
+
+[Install]
+WantedBy=mason-core.target
